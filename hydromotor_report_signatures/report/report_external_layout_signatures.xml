@@ -101,7 +101,7 @@
              part of the PDF page header. -->
         <xpath expr="//div[@name='company_address']" position="replace">
             <t t-set="hm_company_address_content">$0</t>
-            <t t-if="not (hm_align_sale_addresses and address)" t-out="hm_company_address_content"/>
+            <t t-if="not ((hm_align_sale_addresses and address) or hm_compact_invoice_header)" t-out="hm_company_address_content"/>
         </xpath>
         <xpath expr="//t[@t-call='web.address_layout']" position="replace">
             <table t-if="hm_align_sale_addresses and address" name="hm_sale_address_pair" class="table-borderless"

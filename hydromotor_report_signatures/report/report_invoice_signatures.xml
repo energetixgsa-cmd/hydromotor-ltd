@@ -34,6 +34,7 @@
         <t t-set="hm_supply_date" t-value="(doc.taxable_supply_date or doc.delivery_date or doc.invoice_date) if doc._name == 'account.move' else (doc.commitment_date or doc.date_order)"/>
         <t t-set="hm_due_date" t-value="doc.invoice_date_due if doc._name == 'account.move' else doc.validity_date"/>
         <t t-set="hm_is_customer_invoice" t-value="doc._name == 'account.move' and doc.move_type == 'out_invoice'"/>
+        <t t-set="hm_compact_invoice_header" t-value="hm_is_customer_invoice and hm_compact_invoice_batch"/>
         <t t-set="hm_reference" t-value="((doc.invoice_origin or '').strip() if hm_is_customer_invoice else (doc.invoice_origin or doc.ref)) if doc._name == 'account.move' else doc.client_order_ref"/>
         <t t-set="hm_invoice_reference" t-value="(doc.ref or '').strip() if hm_is_customer_invoice else ''"/>
         <t t-set="hm_customer_reference" t-value="hm_invoice_reference if hm_invoice_reference != hm_reference else ''"/>
@@ -70,7 +71,17 @@
                     </table>
 
                     <div style="margin-bottom: 18px;">
-                        <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;">
+                        <style t-if="hm_is_customer_invoice" type="text/css">
+                            table.hm_invoice_parties_borderless,
+                            table.hm_invoice_parties_borderless tbody,
+                            table.hm_invoice_parties_borderless tr,
+                            table.hm_invoice_parties_borderless td {
+                                border: 0 !important;
+                                box-shadow: none !important;
+                                background: transparent !important;
+                            }
+                        </style>
+                        <table name="hm_invoice_parties" t-att-class="'hm_invoice_parties_borderless table-borderless' if hm_is_customer_invoice else None" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;">
                             <tr>
                                 <td style="width:50%; vertical-align:top; padding:10px 14px 10px 0; border-right:1px solid #ddd;">
                                     <div style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="'Доставчик' if hm_bg else 'Supplier'"/>
@@ -247,6 +258,12 @@
     </template>
 
     <template id="report_invoice_selector_hydromotor" inherit_id="account.report_invoice" priority="9999">
+        <xpath expr="//t[@t-call='web.html_container']" position="before">
+            <!-- wkhtmltopdf takes margins from the outer HTML, not each invoice page. -->
+            <t t-set="hm_compact_invoice_batch" t-value="docs and all(m.move_type == 'out_invoice' and m._get_name_invoice_report() == 'hydromotor_report_signatures.report_customer_invoice_document' and m.company_id.external_report_layout_id.key == 'web.external_layout_standard' for m in docs)"/>
+            <t t-if="hm_compact_invoice_batch" t-set="data_report_margin_top" t-value="30"/>
+            <t t-if="hm_compact_invoice_batch" t-set="data_report_header_spacing" t-value="30"/>
+        </xpath>
         <xpath expr="//t[@t-call='account.report_invoice_document']" position="after">
             <t t-elif="o._get_name_invoice_report() == 'hydromotor_report_signatures.report_customer_invoice_document'"
                t-call="hydromotor_report_signatures.report_customer_invoice_document"
