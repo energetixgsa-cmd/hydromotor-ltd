@@ -104,11 +104,20 @@
             <t t-if="not (hm_align_sale_addresses and address)" t-out="hm_company_address_content"/>
         </xpath>
         <xpath expr="//t[@t-call='web.address_layout']" position="replace">
-            <table t-if="hm_align_sale_addresses and address" name="hm_sale_address_pair"
+            <table t-if="hm_align_sale_addresses and address" name="hm_sale_address_pair" class="table-borderless"
                    style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 1rem; page-break-inside: avoid;">
                 <tr>
                     <td style="width: 50%; vertical-align: top; padding: 0 1rem 0 0; overflow-wrap: break-word;">
                         <style type="text/css">
+                            table[name="hm_sale_address_pair"],
+                            table[name="hm_sale_address_pair"] tbody,
+                            table[name="hm_sale_address_pair"] tr,
+                            table[name="hm_sale_address_pair"] td,
+                            table[name="hm_sale_address_pair"] div[name="company_address"] {
+                                border: 0 !important;
+                                box-shadow: none !important;
+                                background: transparent !important;
+                            }
                             table[name="hm_sale_address_pair"] div[name="company_address"] {
                                 width: 100%; max-width: none; padding: 0;
                             }
