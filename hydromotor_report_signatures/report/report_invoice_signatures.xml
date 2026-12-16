@@ -33,7 +33,10 @@
         <t t-set="hm_issue_date" t-value="doc.invoice_date if doc._name == 'account.move' else doc.date_order"/>
         <t t-set="hm_supply_date" t-value="(doc.taxable_supply_date or doc.delivery_date or doc.invoice_date) if doc._name == 'account.move' else (doc.commitment_date or doc.date_order)"/>
         <t t-set="hm_due_date" t-value="doc.invoice_date_due if doc._name == 'account.move' else doc.validity_date"/>
-        <t t-set="hm_reference" t-value="(doc.invoice_origin or doc.ref) if doc._name == 'account.move' else doc.client_order_ref"/>
+        <t t-set="hm_is_customer_invoice" t-value="doc._name == 'account.move' and doc.move_type == 'out_invoice'"/>
+        <t t-set="hm_reference" t-value="((doc.invoice_origin or '').strip() if hm_is_customer_invoice else (doc.invoice_origin or doc.ref)) if doc._name == 'account.move' else doc.client_order_ref"/>
+        <t t-set="hm_invoice_reference" t-value="(doc.ref or '').strip() if hm_is_customer_invoice else ''"/>
+        <t t-set="hm_customer_reference" t-value="hm_invoice_reference if hm_invoice_reference != hm_reference else ''"/>
         <t t-set="hm_payment_term" t-value="doc.invoice_payment_term_id if doc._name == 'account.move' else doc.payment_term_id"/>
         <t t-set="hm_bank" t-value="(doc.partner_bank_id if doc._name == 'account.move' else doc.hm_partner_bank_id) or doc.company_id.partner_id.bank_ids[:1]"/>
         <t t-set="hm_lines" t-value="doc._get_move_lines_to_report() if doc._name == 'account.move' else doc._get_order_lines_to_report()"/>
@@ -128,9 +131,15 @@
                             <strong t-out="'Валута' if hm_bg else 'Currency'"/>
                             <div t-out="doc.currency_id.name"/>
                         </div>
-                        <div class="col" t-if="hm_reference">
-                            <strong t-out="'Референция' if hm_bg else 'Reference'"/>
-                            <div t-out="hm_reference"/>
+                        <div class="col" t-if="hm_reference or hm_customer_reference">
+                            <div t-if="hm_reference">
+                                <strong t-out="('Наша поръчка' if hm_bg else 'Our Order') if hm_is_customer_invoice else ('Референция' if hm_bg else 'Reference')"/>
+                                <div t-out="hm_reference"/>
+                            </div>
+                            <div t-if="hm_customer_reference" style="overflow-wrap: break-word; word-wrap: break-word;">
+                                <strong t-out="'Референция на клиента' if hm_bg else 'Customer Reference'"/>
+                                <div t-out="hm_customer_reference"/>
+                            </div>
                         </div>
                     </div>
 
