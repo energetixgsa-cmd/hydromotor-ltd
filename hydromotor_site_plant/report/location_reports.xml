@@ -27,8 +27,18 @@
     </t>
   </template>
   <template id="invoice_report_location" inherit_id="hydromotor_report_signatures.report_customer_invoice_page">
+    <xpath expr="//table[@name='hm_invoice_line_table']" position="before">
+      <t t-if="hm_is_customer_invoice">
+        <t t-set="hm_invoice_machines" t-value="hm_lines.mapped('sale_line_ids.x_hm_parts_machine_id')"/>
+        <div t-if="hm_invoice_machines" name="hm_invoice_machine_summary" class="mb-2" style="page-break-inside: avoid;">
+          <div t-foreach="hm_invoice_machines" t-as="hm_machine">
+            <t t-call="hydromotor_parts_kits.report_machine_identity"/>
+          </div>
+        </div>
+      </t>
+    </xpath>
     <xpath expr="//table[@name='hm_invoice_line_table']//tr[@t-else='']/td[2]" position="inside">
-      <div t-if="doc._name == 'account.move'" class="small text-muted">
+      <div t-if="doc._name == 'account.move' and not hm_is_customer_invoice" class="small text-muted">
         <t t-call="hydromotor_site_plant.invoice_line_location"/>
       </div>
     </xpath>
