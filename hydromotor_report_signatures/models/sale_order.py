@@ -2,6 +2,7 @@ from lxml import etree, html
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.addons.base.models.ir_qweb import QwebContent
 
 
 class SaleOrder(models.Model):
@@ -47,16 +48,20 @@ class SaleOrder(models.Model):
 
     def _hm_label_report_address(self, rendered, bulgarian, company=False):
         """Label an existing QWeb address fragment without replacing its source."""
-        if not isinstance(rendered, Markup) or not rendered.strip():
+        # Odoo 19 stores body-based t-set fragments as lazy QwebContent.
+        if not isinstance(rendered, (Markup, QwebContent)):
+            return rendered
+        fragment = Markup(rendered)
+        if not fragment.strip():
             return rendered
         try:
-            root = html.fragment_fromstring(rendered, create_parent=True)
+            root = html.fragment_fromstring(fragment, create_parent=True)
         except (etree.ParserError, ValueError):
             return rendered
         candidates = root.xpath(
             './/address//*[@itemprop="streetAddress" or @itemprop="addressLocality" or @itemprop="addressCountry"][normalize-space()]'
         )
-        label = etree.Element('strong')
+        label = etree.Element('strong', style='display:block;font-weight:700;')
         label.text = 'Адрес:' if bulgarian else 'Address:'
         if candidates:
             target = candidates[0]
@@ -71,8 +76,6 @@ class SaleOrder(models.Model):
             target.addnext(label)
         else:
             return rendered
-        if not (label.tail or '').startswith(' '):
-            label.tail = ' ' + (label.tail or '')
         # QWeb supplied safe markup; lxml serializes text and the static label.
         outer = html.tostring(root, encoding='unicode', method='html')
         return Markup(outer[len('<div>'):-len('</div>')])
