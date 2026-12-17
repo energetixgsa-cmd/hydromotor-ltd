@@ -1,6 +1,6 @@
 {
     "name": "Hydromotor Report Signatures",
-    "version": "19.0.1.2.17",
+    "version": "19.0.1.2.18",
     "summary": "Bulgarian-compliant customer invoices, client-language documents and invoice-style pro-formas",
     "category": "Accounting/Accounting",
     "author": "Hydromotor",

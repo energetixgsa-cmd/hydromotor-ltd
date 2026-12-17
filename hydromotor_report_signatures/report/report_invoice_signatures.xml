@@ -100,12 +100,23 @@
                                 box-shadow: none !important;
                                 background: transparent !important;
                             }
+                            table.hm_invoice_parties_borderless .hm_invoice_party_label {
+                                font-size: 12pt !important;
+                                font-weight: 700 !important;
+                                line-height: 1.15;
+                            }
+                            table.hm_invoice_parties_borderless .hm_invoice_party_name {
+                                font-size: 10.25pt !important;
+                                font-weight: 700 !important;
+                                line-height: 1.15;
+                                overflow-wrap: break-word;
+                            }
                         </style>
                         <table name="hm_invoice_parties" t-att-class="'hm_invoice_parties_borderless table-borderless' if hm_is_customer_invoice else None" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;">
                             <tr>
                                 <td style="width:50%; vertical-align:top; padding:10px 14px 10px 0; border-right:1px solid #ddd;">
-                                    <div style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="'Доставчик' if hm_bg else 'Supplier'"/>
-                                    <div style="font-weight:600;" t-out="hm_company.name if hm_bg else (hm_company.hm_name_en or hm_company.name)"/>
+                                    <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Доставчик:' if hm_bg else 'Supplier:') if hm_is_customer_invoice else ('Доставчик' if hm_bg else 'Supplier')"/>
+                                    <div class="hm_invoice_party_name" style="font-weight:600;" t-out="hm_company.name if hm_bg else (hm_company.hm_name_en or hm_company.name)"/>
                                     <div t-if="not hm_bg and hm_company.hm_address_en" style="white-space:pre-line;" t-out="hm_company.hm_address_en"/>
                                     <div t-else="">
                                         <div t-if="hm_company.street" t-out="hm_company.street"/>
@@ -123,8 +134,8 @@
                                     </div>
                                 </td>
                                 <td style="width:50%; vertical-align:top; padding:10px 0 10px 14px;">
-                                    <div style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="'Получател' if hm_bg else 'Customer'"/>
-                                    <div style="font-weight:600;" t-out="hm_customer.name if hm_bg else (hm_customer.hm_name_en or hm_customer.name)"/>
+                                    <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Получател:' if hm_bg else 'Customer:') if hm_is_customer_invoice else ('Получател' if hm_bg else 'Customer')"/>
+                                    <div class="hm_invoice_party_name" style="font-weight:600;" t-out="hm_customer.name if hm_bg else (hm_customer.hm_name_en or hm_customer.name)"/>
                                     <div t-if="not hm_bg and hm_customer.hm_address_en" style="white-space:pre-line;" t-out="hm_customer.hm_address_en"/>
                                     <div t-else="">
                                         <div t-if="hm_customer.street" t-out="hm_customer.street"/>
