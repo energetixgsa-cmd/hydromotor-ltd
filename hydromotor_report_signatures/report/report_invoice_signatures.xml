@@ -278,7 +278,7 @@
                         <div t-if="doc._name == 'account.move' and not is_html_empty(doc.taxes_legal_notes)" class="mb-1">
                             <span t-field="doc.taxes_legal_notes"/>
                         </div>
-                        <div t-if="doc._name == 'account.move' and not is_html_empty(doc.narration)" class="mb-1">
+                        <div t-if="doc._name == 'account.move' and not is_html_empty(doc.narration) and not doc._hm_report_narration_duplicates_reference()" class="mb-1">
                             <span t-field="doc.narration"/>
                         </div>
                         <div t-if="doc._name == 'sale.order' and not is_html_empty(doc.note)" class="mb-1">
