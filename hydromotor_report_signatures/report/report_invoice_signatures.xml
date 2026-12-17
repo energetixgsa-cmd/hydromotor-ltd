@@ -120,6 +120,9 @@
                                 <td style="width:50%; vertical-align:top; padding:10px 14px 10px 0; border-right:1px solid #ddd;">
                                     <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Доставчик:' if hm_bg else 'Supplier:') if hm_is_customer_invoice else ('Доставчик' if hm_bg else 'Supplier')"/>
                                     <div class="hm_invoice_party_name" style="font-weight:600;" t-out="hm_company.name if hm_bg else (hm_company.hm_name_en or hm_company.name)"/>
+                                    <strong name="hm_invoice_address_label"
+                                            t-if="hm_is_customer_invoice and ((not hm_bg and hm_company.hm_address_en) or hm_company.street or hm_company.street2 or hm_company.zip or hm_company.city or hm_company.country_id)"
+                                            t-out="'Адрес:' if hm_bg else 'Address:'"/>
                                     <div t-if="not hm_bg and hm_company.hm_address_en" style="white-space:pre-line;" t-out="hm_company.hm_address_en"/>
                                     <div t-else="">
                                         <div t-if="hm_company.street" t-out="hm_company.street"/>
@@ -139,6 +142,9 @@
                                 <td style="width:50%; vertical-align:top; padding:10px 0 10px 14px;">
                                     <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Получател:' if hm_bg else 'Customer:') if hm_is_customer_invoice else ('Получател' if hm_bg else 'Customer')"/>
                                     <div class="hm_invoice_party_name" style="font-weight:600;" t-out="hm_customer.name if hm_bg else (hm_customer.hm_name_en or hm_customer.name)"/>
+                                    <strong name="hm_invoice_address_label"
+                                            t-if="hm_is_customer_invoice and ((not hm_bg and hm_customer.hm_address_en) or hm_customer.street or hm_customer.street2 or hm_customer.zip or hm_customer.city or hm_customer.country_id)"
+                                            t-out="'Адрес:' if hm_bg else 'Address:'"/>
                                     <div t-if="not hm_bg and hm_customer.hm_address_en" style="white-space:pre-line;" t-out="hm_customer.hm_address_en"/>
                                     <div t-else="">
                                         <div t-if="hm_customer.street" t-out="hm_customer.street"/>
@@ -272,8 +278,11 @@
                             <t t-if="hm_bank.bank_id and hm_bank.bank_id.bic"><span> | BIC/SWIFT: </span><span t-out="hm_bank.bank_id.bic"/></t>
                             <t t-if="hm_bank.bank_id and hm_bank.bank_id.name"><span> | </span><span t-out="hm_bank.bank_id.name"/></t>
                         </div>
-                        <div t-if="doc._name == 'account.move' and doc.payment_reference" class="mb-1">
+                        <div t-if="doc._name == 'account.move' and doc.payment_reference" name="hm_invoice_payment_reference" class="mb-1">
                             <strong t-out="'Основание за плащане:' if hm_bg else 'Payment Reference:'"/> <span t-field="doc.payment_reference"/>
+                            <t t-if="hm_is_customer_invoice and doc.invoice_date">
+                                <t t-out="' от ' if hm_bg else ' dated '"/><span t-field="doc.invoice_date" t-options="{'format': 'dd.MM.yyyy'}"/>
+                            </t>
                         </div>
                         <div t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)" class="mb-1">
                             <strong t-out="'Данъчно основание:' if hm_bg else 'Tax Basis:'"/> <span t-field="doc.fiscal_position_id.sudo().note"/>
