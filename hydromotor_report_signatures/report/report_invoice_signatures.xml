@@ -100,6 +100,9 @@
                                 box-shadow: none !important;
                                 background: transparent !important;
                             }
+                            table.hm_invoice_parties_borderless td + td {
+                                padding-left: 37px !important;
+                            }
                             table.hm_invoice_parties_borderless .hm_invoice_party_label {
                                 font-size: 12pt !important;
                                 font-weight: 700 !important;
