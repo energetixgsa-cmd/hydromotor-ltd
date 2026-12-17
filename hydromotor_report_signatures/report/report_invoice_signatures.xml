@@ -51,18 +51,38 @@
                     <!-- Do not rely on the external layout title for the fiscal document number.
                          Keep the invoice/pro-forma number explicitly visible above all document fields. -->
                     <t t-set="layout_document_title" t-value="False"/>
-                    <table style="width:100%; border-collapse:collapse; margin:0 0 14px 0;">
+                    <style t-if="hm_is_customer_invoice" type="text/css">
+                        table.hm_invoice_title_clean,
+                        table.hm_invoice_title_clean tbody,
+                        table.hm_invoice_title_clean tr,
+                        table.hm_invoice_title_clean td {
+                            border: 0 !important;
+                            box-shadow: none !important;
+                            background: transparent !important;
+                        }
+                        table.hm_invoice_title_clean .hm_invoice_heading_text {
+                            font-size: 22px !important;
+                            font-weight: 800;
+                            line-height: 1.15;
+                            letter-spacing: 0.2px;
+                        }
+                        table.hm_invoice_title_clean td.hm_invoice_copy_heading {
+                            width: 30% !important;
+                            padding: 0 4px 0 12px !important;
+                        }
+                                        </style>
+                                        <table name="hm_invoice_title" t-att-class="'hm_invoice_title_clean table-borderless' if hm_is_customer_invoice else None" style="width:100%; border-collapse:collapse; margin:0 0 14px 0;">
                         <tr>
                             <td style="vertical-align:top; padding:0;">
-                                <div style="font-size:22px; font-weight:800; line-height:1.15; letter-spacing:0.2px;">
+                                <div class="hm_invoice_heading_text" style="font-size:22px; font-weight:800; line-height:1.15; letter-spacing:0.2px;">
                                     <span t-if="hm_is_proforma" t-out="'ПРОФОРМА ФАКТУРА' if hm_bg else 'PRO-FORMA INVOICE'"/>
                                     <span t-else="" t-out="'ФАКТУРА' if hm_bg else 'INVOICE'"/>
                                     <span> № </span>
                                     <span t-out="doc.name or ''"/>
                                 </div>
                             </td>
-                            <td t-if="hm_copy_kind" style="width:22%; vertical-align:top; text-align:right; padding:4px 0 0 12px;">
-                                <div style="font-size:11px; font-weight:800; letter-spacing:0.7px; white-space:nowrap;">
+                            <td t-if="hm_copy_kind" class="hm_invoice_copy_heading" style="width:22%; vertical-align:top; text-align:right; padding:4px 0 0 12px;">
+                                <div class="hm_invoice_heading_text" style="font-size:11px; font-weight:800; letter-spacing:0.7px; white-space:nowrap;">
                                     <span t-if="hm_copy_kind == 'original'" t-out="'ОРИГИНАЛ' if hm_bg else 'ORIGINAL'"/>
                                     <span t-else="" t-out="'КОПИЕ' if hm_bg else 'COPY'"/>
                                 </div>

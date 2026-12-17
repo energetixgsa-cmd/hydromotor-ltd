@@ -5,9 +5,19 @@
         <t t-set="hm_bg" t-value="(hm_customer.country_id.code == 'BG') if hm_customer.country_id else (hm_customer.lang or '').startswith('bg')"/>
         <t t-set="prepared_user" t-value="(o.invoice_user_id or o.create_uid) if o._name == 'account.move' else (o.user_id or o.create_uid)"/>
         <t t-set="prepared_name" t-value="(prepared_user.invoice_name_bg or prepared_user.name) if hm_bg else (prepared_user.invoice_name_en or prepared_user.name)"/>
-        <div class="hm_document_signatures hm_invoice_style_signatures"
+        <div t-att-class="'hm_document_signatures hm_invoice_style_signatures' + (' hm_invoice_signatures_clean' if o._name == 'account.move' and o.move_type == 'out_invoice' else '')"
              data-hm-signatures="invoice-style"
              style="margin-top: 28px; page-break-inside: avoid; break-inside: avoid; font-size: 11px; clear: both;">
+            <style t-if="o._name == 'account.move' and o.move_type == 'out_invoice'" type="text/css">
+                .hm_invoice_signatures_clean table,
+                .hm_invoice_signatures_clean tbody,
+                .hm_invoice_signatures_clean tr,
+                .hm_invoice_signatures_clean td {
+                    border: 0 !important;
+                    box-shadow: none !important;
+                    background: transparent !important;
+                }
+            </style>
             <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
                 <tr>
                     <td style="width: 33.33%; vertical-align: top; padding-right: 14px;">
