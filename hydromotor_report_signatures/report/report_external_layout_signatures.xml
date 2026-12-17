@@ -153,11 +153,11 @@
                             }
                         </style>
                         <strong class="hm_sale_party_label" t-out="'Доставчик:' if hm_sale_bg else 'Supplier:'"/>
-                        <t t-out="hm_company_address_content"/>
+                        <t t-out="doc._hm_label_report_address(hm_company_address_content, hm_sale_bg, True)"/>
                     </td>
                     <td style="width: 50%; vertical-align: top; padding: 0 0 0 39px; overflow-wrap: break-word;">
                         <strong class="hm_sale_party_label" t-out="'Получател:' if hm_sale_bg else 'Customer:'"/>
-                        <t t-out="address"/>
+                        <t t-out="doc._hm_label_report_address(address, hm_sale_bg)"/>
                     </td>
                 </tr>
             </table>

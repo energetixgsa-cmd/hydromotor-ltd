@@ -1,3 +1,6 @@
+from lxml import etree, html
+from markupsafe import Markup
+
 from odoo import api, fields, models
 
 
@@ -41,6 +44,38 @@ class SaleOrder(models.Model):
             available = order.hm_available_partner_bank_ids
             if order.hm_partner_bank_id not in available:
                 order.hm_partner_bank_id = available[:1]
+
+    def _hm_label_report_address(self, rendered, bulgarian, company=False):
+        """Label an existing QWeb address fragment without replacing its source."""
+        if not isinstance(rendered, Markup) or not rendered.strip():
+            return rendered
+        try:
+            root = html.fragment_fromstring(rendered, create_parent=True)
+        except (etree.ParserError, ValueError):
+            return rendered
+        candidates = root.xpath(
+            './/address//*[@itemprop="streetAddress" or @itemprop="addressLocality" or @itemprop="addressCountry"][normalize-space()]'
+        )
+        label = etree.Element('strong')
+        label.text = 'Адрес:' if bulgarian else 'Address:'
+        if candidates:
+            target = candidates[0]
+            label.tail, target.text = target.text, None
+            target.insert(0, label)
+        elif company:
+            breaks = root.xpath('(.//ul[@name="company_address_list"]/li[1]//p/br)[1]')
+            if not breaks or not (breaks[0].tail or '').strip():
+                return rendered
+            target = breaks[0]
+            label.tail, target.tail = target.tail, None
+            target.addnext(label)
+        else:
+            return rendered
+        if not (label.tail or '').startswith(' '):
+            label.tail = ' ' + (label.tail or '')
+        # QWeb supplied safe markup; lxml serializes text and the static label.
+        outer = html.tostring(root, encoding='unicode', method='html')
+        return Markup(outer[len('<div>'):-len('</div>')])
 
     def _prepare_invoice(self):
         values = super()._prepare_invoice()
