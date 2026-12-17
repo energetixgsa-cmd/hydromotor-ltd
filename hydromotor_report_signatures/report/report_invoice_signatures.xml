@@ -156,7 +156,7 @@
                         </table>
                     </div>
 
-                    <div id="informations" class="row mb-4">
+                    <div id="informations" t-att-class="'row mb-2' if hm_is_customer_invoice else 'row mb-4'">
                         <div class="col" t-if="hm_issue_date">
                             <strong t-out="'Дата на издаване' if hm_bg else 'Issue Date'"/>
                             <div t-out="hm_issue_date" t-options='{"widget":"date"}'/>
@@ -173,16 +173,20 @@
                             <strong t-out="'Валута' if hm_bg else 'Currency'"/>
                             <div t-out="doc.currency_id.name"/>
                         </div>
-                        <div class="col" t-if="hm_reference or hm_customer_reference">
-                            <div t-if="hm_reference">
-                                <strong t-out="('Наша поръчка' if hm_bg else 'Our Order') if hm_is_customer_invoice else ('Референция' if hm_bg else 'Reference')"/>
-                                <div t-out="hm_reference"/>
-                            </div>
-                            <div t-if="hm_customer_reference" style="overflow-wrap: break-word; word-wrap: break-word;">
-                                <strong t-out="'Референция на клиента' if hm_bg else 'Customer Reference'"/>
-                                <div t-out="hm_customer_reference"/>
-                            </div>
+                        <div class="col" t-if="not hm_is_customer_invoice and hm_reference">
+                            <strong t-out="'Референция' if hm_bg else 'Reference'"/>
+                            <div t-out="hm_reference"/>
                         </div>
+                    </div>
+                    <div name="hm_invoice_reference_row" t-if="hm_is_customer_invoice and (hm_reference or hm_customer_reference)"
+                         style="margin-bottom: 12px; overflow-wrap: break-word; word-wrap: break-word;">
+                        <span t-if="hm_reference">
+                            <strong t-out="'Наша поръчка:' if hm_bg else 'Our Order:'"/> <span t-out="hm_reference"/>
+                        </span>
+                        <span t-if="hm_reference and hm_customer_reference" style="padding:0 10px;">|</span>
+                        <span t-if="hm_customer_reference">
+                            <strong t-out="'Референция на клиента:' if hm_bg else 'Customer Reference:'"/> <span t-out="hm_customer_reference"/>
+                        </span>
                     </div>
 
                     <table class="o_has_total_table table o_main_table table-borderless mb-0" name="hm_invoice_line_table">

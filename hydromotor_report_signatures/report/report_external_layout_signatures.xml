@@ -152,6 +152,13 @@
         </xpath>
     </template>
 
+    <template id="external_layout_standard_hm_invoice_logo"
+              inherit_id="web.external_layout_standard" priority="10001">
+        <xpath expr="//img[hasclass('o_company_logo_small')]" position="attributes">
+            <attribute name="t-att-style">'height: 42px; width: auto; max-height: 42px; max-width: 100%; object-fit: contain;' if hm_compact_invoice_header else None</attribute>
+        </xpath>
+    </template>
+
     <template id="external_layout_hydromotor_signatures" inherit_id="web.external_layout" priority="9999">
         <xpath expr="//t[@t-call]/t[@t-out='0']" position="after">
             <t t-if="o and o._name == 'account.move' and o.move_type == 'out_invoice' and not o.env.context.get('hm_signature_embedded')">
