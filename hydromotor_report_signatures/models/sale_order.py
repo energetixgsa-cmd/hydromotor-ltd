@@ -69,14 +69,31 @@ class SaleOrder(models.Model):
             target.insert(0, label)
         elif company:
             breaks = root.xpath('(.//ul[@name="company_address_list"]/li[1]//p/br)[1]')
-            if not breaks or not (breaks[0].tail or '').strip():
-                return rendered
-            target = breaks[0]
-            label.tail, target.tail = target.tail, None
-            target.addnext(label)
-        else:
+            if breaks and (breaks[0].tail or '').strip():
+                target = breaks[0]
+                label.tail, target.tail = target.tail, None
+                target.addnext(label)
+        changed = label.getparent() is not None
+        vat_rows = root.xpath(
+            './/ul[@name="company_address_list"]/li[position() > 1][span]' if company
+            else './div[address]/following-sibling::p[1][span]'
+        )
+        for row in vat_rows:
+            prefix = row.text or ''
+            name, sep, suffix = prefix.partition(':')
+            if not sep or suffix.strip() or name.strip().casefold() not in {
+                'ддс', 'ддс №', 'ддс номер', 'vat', 'vat no.', 'vat no', 'vat number', 'tax id',
+            }:
+                continue
+            vat_label = etree.Element('strong', style='font-weight:700;')
+            vat_label.text = name.lstrip() + sep
+            vat_label.tail = suffix
+            row.text = name[:len(name) - len(name.lstrip())]
+            row.insert(0, vat_label)
+            changed = True
+        if not changed:
             return rendered
-        # QWeb supplied safe markup; lxml serializes text and the static label.
+        # QWeb supplied safe markup; lxml serializes text and labels.
         outer = html.tostring(root, encoding='unicode', method='html')
         return Markup(outer[len('<div>'):-len('</div>')])
 
