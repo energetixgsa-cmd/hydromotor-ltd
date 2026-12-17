@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="paperformat_packing" model="report.paperformat">
+        <field name="name">Packing List A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">16</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">16</field>
+        <field name="margin_right">16</field>
+        <field name="dpi">90</field>
+    </record>
+    <record id="action_report_packing" model="ir.actions.report">
+        <field name="name">Packing List</field>
+        <field name="model">hydromotor.packing.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hydromotor_packing_list.report_packing</field>
+        <field name="paperformat_id" ref="paperformat_packing"/>
+        <field name="group_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+    </record>
+    <template id="report_packing">
+        <t t-call="hydromotor_packing_list.report_packing_en" t-lang="'en_US'"/>
+    </template>
+    <template id="report_packing_en">
+        <t t-call="web.basic_layout">
+            <div class="page hm-packing" style="font-family: sans-serif; font-size: 11pt; color: #111;">
+                <style>
+                    .hm-packing table { width: 100%; border-collapse: collapse; }
+                    .hm-packing .ship td { width: 50%; vertical-align: top; padding: 8px; border: 1px solid #333; }
+                    .hm-packing .pallet th, .hm-packing .pallet td { padding: 6px; border: 1px solid #333; }
+                    .hm-packing .pallet thead { display: table-header-group; background: #eee; }
+                    .hm-packing tr, .hm-packing .sign { page-break-inside: avoid; }
+                    .hm-packing h1 { font-size: 20pt; text-align: center; }
+                    .hm-packing h2 { font-size: 12pt; margin-top: 16px; }
+                </style>
+                <h1>PACKING LIST</h1>
+                <p>Date: <span t-out="packing['date_label']"/></p>
+                <table class="ship"><tbody><tr>
+                    <td><strong>SHIPPER / EXPORTER</strong>
+                        <t t-call="hydromotor_packing_list.report_party"><t t-set="party" t-value="packing['shipper']"/></t>
+                    </td>
+                    <td><strong>CONSIGNEE</strong>
+                        <t t-call="hydromotor_packing_list.report_party"><t t-set="party" t-value="packing['consignee']"/></t>
+                    </td>
+                </tr></tbody></table>
+                <h2>Shipment details</h2>
+                <table class="pallet">
+                    <thead><tr><th>Package</th><th>Type</th><th>Dimensions L × W × H (cm)</th><th>Volume (m³)</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="packing['rows']" t-as="row">
+                            <td t-out="row['number']"/><td>Pallet</td><td t-out="row['dimensions']"/><td t-out="row['volume']"/>
+                        </tr>
+                        <tr style="font-weight: bold;"><td>Total</td><td colspan="2"><span t-out="packing['totals']['count']"/><t t-if="packing['totals']['count'] == 1"> pallet</t><t t-else=""> pallets</t></td><td t-out="packing['totals']['volume']"/></tr>
+                    </tbody>
+                </table>
+                <h2>Invoice numbers</h2>
+                <p><t t-foreach="packing['invoices']" t-as="invoice"><span style="display: inline-block; margin-right: 12px;" t-out="invoice"/> </t></p>
+                <div>Net weight: <span t-out="packing['totals']['net']"/> kg</div>
+                <div>Pallet tare weight (total): <span t-out="packing['totals']['tare']"/> kg</div>
+                <div><strong>Gross weight: <span t-out="packing['totals']['gross']"/> kg</strong></div>
+                <div style="margin-top: 8px;">Net weight per pallet:
+                    <t t-foreach="packing['rows']" t-as="row">
+                        <span style="display: inline-block;">Pallet <t t-out="row['number']"/> - <t t-out="row['net']"/> kg<t t-if="not row_last">;</t></span>
+                    </t>
+                </div>
+                <p class="sign" style="margin-top: 24px;">Prepared by: ____________________ &#160;&#160;&#160; Signature: ____________________</p>
+            </div>
+        </t>
+    </template>
+    <template id="report_party">
+        <div><strong t-out="party['name']"/></div>
+        <div t-foreach="party['address']" t-as="line" t-out="line"/>
+        <div t-if="party['vat']">VAT No.: <span t-out="party['vat']"/></div>
+    </template>
+</odoo>
