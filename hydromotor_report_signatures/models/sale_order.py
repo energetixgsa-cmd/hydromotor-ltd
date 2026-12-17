@@ -1,4 +1,8 @@
+from lxml import etree, html
+from markupsafe import Markup
+
 from odoo import api, fields, models
+from odoo.addons.base.models.ir_qweb import QwebContent
 
 
 class SaleOrder(models.Model):
@@ -41,6 +45,57 @@ class SaleOrder(models.Model):
             available = order.hm_available_partner_bank_ids
             if order.hm_partner_bank_id not in available:
                 order.hm_partner_bank_id = available[:1]
+
+    def _hm_label_report_address(self, rendered, bulgarian, company=False):
+        """Label an existing QWeb address fragment without replacing its source."""
+        # Odoo 19 stores body-based t-set fragments as lazy QwebContent.
+        if not isinstance(rendered, (Markup, QwebContent)):
+            return rendered
+        fragment = Markup(rendered)
+        if not fragment.strip():
+            return rendered
+        try:
+            root = html.fragment_fromstring(fragment, create_parent=True)
+        except (etree.ParserError, ValueError):
+            return rendered
+        candidates = root.xpath(
+            './/address//*[@itemprop="streetAddress" or @itemprop="addressLocality" or @itemprop="addressCountry"][normalize-space()]'
+        )
+        label = etree.Element('strong', style='display:block;font-weight:700;')
+        label.text = 'Адрес:' if bulgarian else 'Address:'
+        if candidates:
+            target = candidates[0]
+            label.tail, target.text = target.text, None
+            target.insert(0, label)
+        elif company:
+            breaks = root.xpath('(.//ul[@name="company_address_list"]/li[1]//p/br)[1]')
+            if breaks and (breaks[0].tail or '').strip():
+                target = breaks[0]
+                label.tail, target.tail = target.tail, None
+                target.addnext(label)
+        changed = label.getparent() is not None
+        vat_rows = root.xpath(
+            './/ul[@name="company_address_list"]/li[position() > 1][span]' if company
+            else './div[address]/following-sibling::p[1][span]'
+        )
+        for row in vat_rows:
+            prefix = row.text or ''
+            name, sep, suffix = prefix.partition(':')
+            if not sep or suffix.strip() or name.strip().casefold() not in {
+                'ддс', 'ддс №', 'ддс номер', 'vat', 'vat no.', 'vat no', 'vat number', 'tax id',
+            }:
+                continue
+            vat_label = etree.Element('strong', style='font-weight:700;')
+            vat_label.text = name.lstrip() + sep
+            vat_label.tail = suffix
+            row.text = name[:len(name) - len(name.lstrip())]
+            row.insert(0, vat_label)
+            changed = True
+        if not changed:
+            return rendered
+        # QWeb supplied safe markup; lxml serializes text and labels.
+        outer = html.tostring(root, encoding='unicode', method='html')
+        return Markup(outer[len('<div>'):-len('</div>')])
 
     def _prepare_invoice(self):
         values = super()._prepare_invoice()

@@ -12,6 +12,21 @@
         <xpath expr="//t[@t-set='doc'][1]" position="attributes">
             <attribute name="t-value">doc.with_context(lang=('bg_BG' if doc.partner_id.country_id.code == 'BG' else ('en_US' if doc.partner_id.country_id else (doc.partner_id.lang or 'en_US'))))</attribute>
         </xpath>
+        <xpath expr="//t[@t-set='address']" position="after">
+            <t t-set="hm_align_sale_addresses" t-value="not (env.context.get('proforma', False) or is_pro_forma)"/>
+            <t t-set="hm_sale_bg" t-value="(doc.env.context.get('lang') or '').startswith('bg')"/>
+        </xpath>
+        <xpath expr="//div[@name='informations_reference']" position="attributes">
+            <attribute name="t-if">doc.client_order_ref and not hm_align_sale_addresses</attribute>
+        </xpath>
+        <xpath expr="//div[@id='informations']" position="after">
+            <t t-set="hm_sale_ref" t-value="(doc.client_order_ref or '').strip()"/>
+            <div name="hm_sale_inline_reference" t-if="hm_align_sale_addresses and hm_sale_ref"
+                 style="margin-bottom:12px; overflow-wrap:break-word; word-wrap:break-word;">
+                <strong t-out="'Референция на клиента:' if hm_sale_bg else 'Customer Reference:'"/>
+                <span t-out="hm_sale_ref"/>
+            </div>
+        </xpath>
         <xpath expr="//div[contains(concat(' ', normalize-space(@class), ' '), ' page ')]"
                position="inside">
             <t t-if="False"/>

@@ -5,9 +5,19 @@
         <t t-set="hm_bg" t-value="(hm_customer.country_id.code == 'BG') if hm_customer.country_id else (hm_customer.lang or '').startswith('bg')"/>
         <t t-set="prepared_user" t-value="(o.invoice_user_id or o.create_uid) if o._name == 'account.move' else (o.user_id or o.create_uid)"/>
         <t t-set="prepared_name" t-value="(prepared_user.invoice_name_bg or prepared_user.name) if hm_bg else (prepared_user.invoice_name_en or prepared_user.name)"/>
-        <div class="hm_document_signatures hm_invoice_style_signatures"
+        <div t-att-class="'hm_document_signatures hm_invoice_style_signatures' + (' hm_invoice_signatures_clean' if o._name == 'account.move' and o.move_type == 'out_invoice' else '')"
              data-hm-signatures="invoice-style"
              style="margin-top: 28px; page-break-inside: avoid; break-inside: avoid; font-size: 11px; clear: both;">
+            <style t-if="o._name == 'account.move' and o.move_type == 'out_invoice'" type="text/css">
+                .hm_invoice_signatures_clean table,
+                .hm_invoice_signatures_clean tbody,
+                .hm_invoice_signatures_clean tr,
+                .hm_invoice_signatures_clean td {
+                    border: 0 !important;
+                    box-shadow: none !important;
+                    background: transparent !important;
+                }
+            </style>
             <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
                 <tr>
                     <td style="width: 33.33%; vertical-align: top; padding-right: 14px;">
@@ -38,7 +48,7 @@
     <template id="hydromotor_sale_signature_block">
         <t t-set="hm_customer" t-value="o.partner_invoice_id or o.partner_id"/>
         <t t-set="hm_bg" t-value="(hm_customer.country_id.code == 'BG') if hm_customer.country_id else (hm_customer.lang or '').startswith('bg')"/>
-        <div class="hm_document_signatures hm_sale_style_signatures"
+        <div t-att-class="'hm_document_signatures hm_sale_style_signatures' + (' hm_sale_signatures_clean' if hm_align_sale_addresses else '')"
              data-hm-signatures="sale-style"
              style="margin-top: 28px; page-break-inside: avoid; break-inside: avoid; font-size: 11px; clear: both;">
             <table style="width: 100%; table-layout: fixed; border-collapse: collapse;">
@@ -91,6 +101,77 @@
                     padding-bottom: 0 !important;
                 }
             </style>
+        </xpath>
+    </template>
+
+    <template id="external_layout_standard_hm_sale_addresses"
+              inherit_id="web.external_layout_standard" priority="10000">
+        <!-- Keep the original company contents and VAT logic. Render the pair
+             in the body so long addresses flow normally and do not repeat as
+             part of the PDF page header. -->
+        <xpath expr="//div[@name='company_address']" position="replace">
+            <t t-set="hm_company_address_content">$0</t>
+            <t t-if="not ((hm_align_sale_addresses and address) or hm_compact_invoice_header)" t-out="hm_company_address_content"/>
+        </xpath>
+        <xpath expr="//t[@t-call='web.address_layout']" position="replace">
+            <table t-if="hm_align_sale_addresses and address" name="hm_sale_address_pair" class="table-borderless"
+                   style="width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 1rem; page-break-inside: avoid;">
+                <tr>
+                    <td style="width: 50%; vertical-align: top; padding: 0 1rem 0 0; overflow-wrap: break-word;">
+                        <style type="text/css">
+                            table[name="hm_sale_address_pair"],
+                            table[name="hm_sale_address_pair"] tbody,
+                            table[name="hm_sale_address_pair"] tr,
+                            table[name="hm_sale_address_pair"] td,
+                            table[name="hm_sale_address_pair"] div[name="company_address"] {
+                                border: 0 !important;
+                                box-shadow: none !important;
+                                background: transparent !important;
+                            }
+                            table[name="hm_sale_address_pair"] .hm_sale_party_label {
+                                display: block; font-size: 12pt; font-weight: 700; margin-bottom: 7px;
+                            }
+                            table[name="hm_sale_address_pair"] [itemprop="name"],
+                            table[name="hm_sale_address_pair"] span[itemprop="name"] {
+                                font-size: 10.25pt !important; font-weight: 700 !important;
+                            }
+                            table[name="hm_sale_address_pair"] [name="company_address_list"] li p:first-child::first-line {
+                                font-size: 10.25pt; font-weight: 700;
+                            }
+                            .hm_sale_signatures_clean table, .hm_sale_signatures_clean tbody,
+                            .hm_sale_signatures_clean tr, .hm_sale_signatures_clean td {
+                                border: 0 !important; box-shadow: none !important; background: transparent !important;
+                            }
+                            table[name="hm_sale_address_pair"] div[name="company_address"] {
+                                width: 100%; max-width: none; padding: 0;
+                            }
+                            table[name="hm_sale_address_pair"] ul[name="company_address_list"] {
+                                margin: 0; padding: 0; list-style: none;
+                            }
+                            table[name="hm_sale_address_pair"] ul[name="company_address_list"] p {
+                                margin: 0;
+                            }
+                        </style>
+                        <strong class="hm_sale_party_label" t-out="'Доставчик:' if hm_sale_bg else 'Supplier:'"/>
+                        <t t-out="doc._hm_label_report_address(hm_company_address_content, hm_sale_bg, True)"/>
+                    </td>
+                    <td style="width: 50%; vertical-align: top; padding: 0 0 0 39px; overflow-wrap: break-word;">
+                        <strong class="hm_sale_party_label" t-out="'Получател:' if hm_sale_bg else 'Customer:'"/>
+                        <t t-out="doc._hm_label_report_address(address, hm_sale_bg)"/>
+                    </td>
+                </tr>
+            </table>
+            <t t-else="" t-call="web.address_layout"/>
+            <t t-if="hm_align_sale_addresses and address and information_block">
+                <div name="information_block" class="mb-4" t-out="information_block"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="external_layout_standard_hm_invoice_logo"
+              inherit_id="web.external_layout_standard" priority="10001">
+        <xpath expr="//img[hasclass('o_company_logo_small')]" position="attributes">
+            <attribute name="t-att-style">'height: 42px; width: auto; max-height: 42px; max-width: 100%; object-fit: contain;' if (hm_compact_invoice_header or hm_align_sale_addresses) else None</attribute>
         </xpath>
     </template>
 
