@@ -13,7 +13,7 @@
   </template>
   <template id="sale_report_customer_machine" inherit_id="sale.report_saleorder_document">
     <xpath expr="//div[@id='informations']" position="after">
-      <div t-if="doc._hm_report_has_uniform_machine()" class="hm-machine-default mb-3">
+      <div t-if="(env.context.get('proforma', False) or is_pro_forma) and doc._hm_report_has_uniform_machine()" class="hm-machine-default mb-3">
         <div class="text-muted small" t-out="'Машина за всички позиции:' if (doc.env.context.get('lang') or '').startswith('bg') else 'Machine for all items:'"/>
         <t t-call="hydromotor_parts_kits.report_machine_identity">
           <t t-set="hm_machine" t-value="doc.x_hm_order_machine_id"/>
@@ -21,18 +21,28 @@
       </div>
     </xpath>
     <xpath expr="//td[@name='td_product_name']" position="inside">
-      <div t-if="line.x_hm_parts_machine_id and not doc._hm_report_has_uniform_machine()" class="hm-machine-line small text-muted">
+      <div t-if="(env.context.get('proforma', False) or is_pro_forma) and line.x_hm_parts_machine_id and not doc._hm_report_has_uniform_machine()" class="hm-machine-line small text-muted">
         <t t-call="hydromotor_parts_kits.report_machine_identity">
           <t t-set="hm_machine" t-value="line.x_hm_parts_machine_id"/>
         </t>
       </div>
     </xpath>
     <xpath expr="//td[@name='td_combo_name']" position="inside">
-      <div t-if="line.x_hm_parts_machine_id and not doc._hm_report_has_uniform_machine()" class="hm-machine-line small text-muted">
+      <div t-if="(env.context.get('proforma', False) or is_pro_forma) and line.x_hm_parts_machine_id and not doc._hm_report_has_uniform_machine()" class="hm-machine-line small text-muted">
         <t t-call="hydromotor_parts_kits.report_machine_identity">
           <t t-set="hm_machine" t-value="line.x_hm_parts_machine_id"/>
         </t>
       </div>
+    </xpath>
+    <xpath expr="//table[hasclass('o_main_table')]" position="before">
+      <t t-if="not (env.context.get('proforma', False) or is_pro_forma)">
+        <t t-set="hm_sale_machines" t-value="lines_to_report.mapped('x_hm_parts_machine_id')"/>
+        <div t-if="hm_sale_machines" name="hm_sale_machine_summary" class="mb-2" style="page-break-inside: avoid;">
+          <div t-foreach="hm_sale_machines" t-as="hm_machine">
+            <t t-call="hydromotor_parts_kits.report_machine_identity"/>
+          </div>
+        </div>
+      </t>
     </xpath>
   </template>
   <!-- The installed proforma action uses this invoice-style body, NOT the

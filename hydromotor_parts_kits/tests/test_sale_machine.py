@@ -235,8 +235,14 @@ class TestSaleMachine(TransactionCase):
                 dom = etree.HTML(html)
                 header = dom.xpath("//*[contains(@class,'hm-machine-default')]")
                 self.assertFalse(header, 'Mixed/cleared items must not inherit a shared header')
-                attributed = dom.xpath("//*[contains(@class,'hm-machine-line')]")
-                self.assertEqual(len(attributed), 2, 'No order fallback on explicitly unassigned line')
+                if report == 'sale.action_report_saleorder':
+                    summary, = dom.xpath("//div[@name='hm_sale_machine_summary']")
+                    self.assertTrue(summary.xpath("following-sibling::*[1][self::table]"))
+                    self.assertFalse(dom.xpath("//*[contains(@class,'hm-machine-line')]"))
+                    attributed = list(summary)
+                else:
+                    attributed = dom.xpath("//*[contains(@class,'hm-machine-line')]")
+                self.assertEqual(len(attributed), 2)
                 self.assertIn('HM-00001', ''.join(attributed[0].itertext()))
                 self.assertIn('HM-00002', ''.join(attributed[1].itertext()))
                 self.assertIn('Second <safe> model', ''.join(attributed[1].itertext()))
@@ -244,8 +250,9 @@ class TestSaleMachine(TransactionCase):
         order.x_hm_order_machine_id = False
         html, _ = self.env['ir.actions.report']._render_qweb_html('sale.action_report_saleorder', order.ids)
         dom = etree.HTML(html)
-        self.assertFalse(dom.xpath("//*[contains(@class,'hm-machine-default')]"))
-        self.assertEqual(len(dom.xpath("//*[contains(@class,'hm-machine-line')]")), 1)
+        summary, = dom.xpath("//div[@name='hm_sale_machine_summary']")
+        self.assertIn('HM-00002', ''.join(summary.itertext()))
+        self.assertNotIn('HM-00001', ''.join(summary.itertext()))
 
     def test_sales_role_can_attribute_but_cannot_modify_machine_or_read_other_company(self):
         user = new_test_user(self.env, login='hm_machine_sales_test',
@@ -342,7 +349,9 @@ class TestSaleMachine(TransactionCase):
             dom = etree.HTML(html)
             self.assertEqual(''.join(dom.itertext()).count('HM-00001'), 1,
                              'Uniform machine must not repeat in header and following item')
-            self.assertEqual(len(dom.xpath("//*[contains(@class,'hm-machine-default')]")), 1)
+            selector = ("//div[@name='hm_sale_machine_summary']" if report == 'sale.action_report_saleorder'
+                        else "//*[contains(@class,'hm-machine-default')]")
+            self.assertEqual(len(dom.xpath(selector)), 1)
             self.assertFalse(dom.xpath("//*[contains(@class,'hm-machine-line')]"))
 
     def test_real_sale_and_proforma_pdf_machine_text(self):
@@ -373,9 +382,14 @@ class TestSaleMachine(TransactionCase):
                         dom = etree.HTML(html)
                         header = dom.xpath("//*[contains(@class,'hm-machine-default')]")
                         rows = dom.xpath("//*[contains(@class,'hm-machine-line')]")
-                        self.assertEqual(len(header), int(scenario in ('single', 'same_override')))
-                        self.assertEqual(len(rows), {'single':0, 'same_override':0,
-                            'mixed':2, 'cleared':1, 'no_machine':0}[scenario])
+                        if label == 'sale':
+                            summary = dom.xpath("//div[@name='hm_sale_machine_summary']")
+                            self.assertEqual(len(summary), int(scenario != 'no_machine'))
+                            self.assertFalse(header or rows)
+                        else:
+                            self.assertEqual(len(header), int(scenario in ('single', 'same_override')))
+                            self.assertEqual(len(rows), {'single':0, 'same_override':0,
+                                'mixed':2, 'cleared':1, 'no_machine':0}[scenario])
                         if scenario == 'cleared':
                             cleared = dom.xpath("//tr[.//td[contains(.,'SECOND SPARE')]]")[-1]
                             self.assertNotIn('HM-00001', ''.join(cleared.itertext()))
