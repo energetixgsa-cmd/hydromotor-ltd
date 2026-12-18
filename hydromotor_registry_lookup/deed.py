@@ -84,3 +84,33 @@ def lookup(uic):
     if len(body) > LIMIT:
         raise ValueError('Registry response too large')
     return extract(uic, json.loads(body))
+
+
+VIES_BG = 'https://ec.europa.eu/taxation_customs/vies/rest-api/ms/BG/vat/'
+
+
+def vat_result(uic, result):
+    if not valid(uic) or not isinstance(result, dict) or result.get('vatNumber') != uic:
+        return 'unavailable', False
+    if result.get('isValid') is True and result.get('userError') == 'VALID':
+        return 'valid', 'BG' + uic
+    if result.get('isValid') is False and result.get('userError') == 'INVALID':
+        return 'invalid', False
+    return 'unavailable', False
+
+
+def check_bg_vat(uic):
+    if not valid(uic):
+        return 'unavailable', False
+    req = Request(VIES_BG + uic, headers={'Accept': 'application/json'})
+    try:
+        with build_opener(NoRedirect()).open(req, timeout=4) as response:
+            if response.headers.get_content_type() != 'application/json':
+                return 'unavailable', False
+            body = response.read(65537)
+        if len(body) <= 65536:
+            return vat_result(uic, json.loads(body))
+    except (OSError, ValueError):
+        pass
+    return 'unavailable', False
+

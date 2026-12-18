@@ -1,6 +1,6 @@
 {
     'name': 'Hydromotor – Company Registry Lookup',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.2',
     'depends': ['web', 'hydromotor_report_signatures'],
     'license': 'LGPL-3',
     'data': ['views/partner.xml'],

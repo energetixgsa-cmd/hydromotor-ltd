@@ -1,4 +1,23 @@
 <templates xml:space="preserve"><t t-name="hydromotor_registry_lookup.RegistryField">
 <div class="d-flex flex-wrap gap-2 align-items-center"><t t-call="web.CharField"/>
 <button t-if="!props.readonly and !props.record.resId" t-att-disabled="state.busy" type="button" class="btn btn-secondary btn-sm" t-on-click="fetchCompany">Извлечи по ЕИК</button></div>
+</t>
+<t t-name="hydromotor_registry_lookup.RegistryDialog">
+    <Dialog size="'md'" title="props.title" modalRef="modalRef">
+        <p t-esc="props.body" class="text-prewrap"/>
+        <p t-if="props.hasMol" class="text-muted">Въведеният МОЛ / Представляващ ще се запази.</p>
+        <div t-elif="props.names.length">
+            <label for="hm_registry_mol" class="fw-bold">МОЛ / Представляващ</label>
+            <select id="hm_registry_mol" class="form-select" t-model="choice.value">
+                <option value="">Не попълвай</option>
+                <option t-foreach="props.names" t-as="person" t-key="person" t-att-value="person" t-esc="person"/>
+            </select>
+            <small class="text-muted">Изборът е за полето на контакта. Вписаният представител не е непременно материалноотговорно лице.</small>
+        </div>
+        <p t-else="" class="text-muted">Няма извлечен представител. Полето за МОЛ остава празно.</p>
+        <t t-set-slot="footer">
+            <button type="button" class="btn btn-primary" t-on-click="_confirm" t-esc="props.confirmLabel"/>
+            <button type="button" class="btn btn-secondary" t-on-click="_cancel" t-esc="props.cancelLabel"/>
+        </t>
+    </Dialog>
 </t></templates>

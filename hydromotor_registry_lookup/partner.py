@@ -4,7 +4,7 @@ from odoo import api, models, _
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
-from .deed import lookup, valid
+from .deed import check_bg_vat, lookup, valid
 
 
 class ResPartner(models.Model):
@@ -31,5 +31,6 @@ class ResPartner(models.Model):
             raise UserError(_('Регистърът не отговаря. Опитай по-късно.')) from None
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             raise UserError(_('Справката е недостъпна или не е в очаквания формат.')) from None
-        return {'matches': [], 'values': {**{k: d[k] for k in ('name', 'city', 'zip', 'street')}, 'country_id': bg.id},
+        vat_status, vat_number = check_bg_vat(uic)
+        return {'matches': [], 'vat_status': vat_status, 'vat_number': vat_number, 'values': {**{k: d[k] for k in ('name', 'city', 'zip', 'street')}, 'country_id': bg.id},
                 'country_name': bg.display_name, 'representatives': d['representatives'], 'rule': d['rule']}
