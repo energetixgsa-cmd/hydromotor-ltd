@@ -12,9 +12,37 @@
         <xpath expr="//t[@t-set='doc'][1]" position="attributes">
             <attribute name="t-value">doc.with_context(lang=('bg_BG' if doc.partner_id.country_id.code == 'BG' else ('en_US' if doc.partner_id.country_id else (doc.partner_id.lang or 'en_US'))))</attribute>
         </xpath>
-        <xpath expr="//t[@t-set='address']" position="after">
+        <xpath expr="//t[@t-set='address']" position="before">
             <t t-set="hm_align_sale_addresses" t-value="not (env.context.get('proforma', False) or is_pro_forma)"/>
             <t t-set="hm_sale_bg" t-value="(doc.env.context.get('lang') or '').startswith('bg')"/>
+        </xpath>
+        <xpath expr="//t[@t-set='address']" position="replace">
+            <t t-if="not hm_align_sale_addresses">$0</t>
+            <t t-else="">
+                <t t-set="hm_sale_invoice_partner" t-value="doc.partner_invoice_id or doc.partner_id"/>
+                <t t-set="hm_sale_vat" t-value="hm_sale_invoice_partner if hm_sale_invoice_partner.vat else hm_sale_invoice_partner.commercial_partner_id"/>
+                <t t-set="address">
+                    <div t-if="doc.partner_invoice_id" t-field="doc.partner_invoice_id" class="mb-0"
+                         t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                    <div t-else="" t-field="doc.partner_id" class="mb-0"
+                         t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                    <p t-if="hm_sale_vat.vat" class="mb-0"><t t-out="'ДДС' if hm_sale_bg else 'VAT'"/>: <span t-field="hm_sale_vat.vat"/></p>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-set='information_block']/parent::t" position="before">
+            <t t-if="hm_align_sale_addresses and doc._hm_report_has_distinct_shipping(doc.partner_invoice_id or doc.partner_id)">
+                <t t-set="information_block">
+                    <div name="hm_sale_shipping_address">
+                        <strong t-out="'Адрес за доставка:' if hm_sale_bg else 'Shipping Address:'"/>
+                        <div t-field="doc.partner_shipping_id"
+                             t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
+                    </div>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-set='information_block' and not(div[@name='hm_sale_shipping_address'])]/parent::t" position="attributes">
+            <attribute name="t-if">not hm_align_sale_addresses and ((doc.partner_shipping_id == doc.partner_invoice_id and doc.partner_invoice_id != doc.partner_id) or doc.partner_shipping_id != doc.partner_invoice_id)</attribute>
         </xpath>
         <xpath expr="//div[@name='informations_reference']" position="attributes">
             <attribute name="t-if">doc.client_order_ref and not hm_align_sale_addresses</attribute>

@@ -97,6 +97,23 @@ class SaleOrder(models.Model):
         outer = html.tostring(root, encoding='unicode', method='html')
         return Markup(outer[len('<div>'):-len('</div>')])
 
+    def _hm_report_has_distinct_shipping(self, invoice_partner):
+        shipping = self.partner_shipping_id
+        if not shipping or shipping == invoice_partner:
+            return False
+
+        def address_key(partner):
+            return (
+                partner.commercial_partner_id.id,
+                partner.country_id.id,
+                partner.state_id.id,
+                *(" ".join((value or "").split()).casefold() for value in (
+                    partner.street, partner.street2, partner.zip, partner.city,
+                )),
+            )
+
+        return address_key(shipping) != address_key(invoice_partner)
+
     def _prepare_invoice(self):
         values = super()._prepare_invoice()
         # Explicit False keeps grouping keys comparable and preserves a cleared choice.
