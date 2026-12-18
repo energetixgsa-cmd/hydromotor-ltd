@@ -32,14 +32,15 @@ class Text(HTMLParser):
 
 
 def extract(uic, obj):
-    if not valid(uic) or obj.get('uic') != uic or obj.get('deedStatus') != 2:
+    status = obj.get('deedStatus')
+    if not valid(uic) or obj.get('uic') != uic or type(status) is not int or status not in (1, 2):
         raise ValueError('Unverified identity or status')
     fields = {}
     for section in obj['sections']:
         if section.get('nameCode') != 'CR_GL_GENERAL_STATUS_L':
             continue
         for deed in section['subDeeds']:
-            if deed.get('subDeedIsClosed'):
+            if deed.get('subDeedIsClosed') is not False or deed.get('subDeedStatus') != 2:
                 continue
             for group in deed['groups']:
                 if group.get('nameCode') != 'CR_GL_MAIN_CIRCUMSTANCES_L':
