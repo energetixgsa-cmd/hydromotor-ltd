@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_packing_wizard,packing.wizard,model_hydromotor_packing_wizard,account.group_account_invoice,1,1,1,1
+access_packing_pallet,packing.pallet,model_hydromotor_packing_pallet,account.group_account_invoice,1,1,1,1
