@@ -1,6 +1,6 @@
 {
     'name': 'Hydromotor — Системи, екип и сервизен труд',
-    'version': '19.0.1.0.3',
+    'version': '19.0.1.0.4',
     'author': 'Hydromotor',
     'license': 'LGPL-3',
     'depends': ['hydromotor_service', 'hydromotor_service_report_fix', 'hydromotor_report_signatures', 'sale_management', 'hr'],

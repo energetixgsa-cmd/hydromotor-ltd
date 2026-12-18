@@ -1,6 +1,6 @@
 from odoo import models
 
-from .reference_policy import reference_text
+from .reference_policy import duplicate_note, reference_text
 
 
 def _job_references(order, lines, invoice=False):
@@ -30,6 +30,9 @@ def _job_references(order, lines, invoice=False):
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
+    def _hm_duplicate_protocol_note(self, text, refs):
+        return duplicate_note(text, refs)
+
     def _hm_print_service_refs(self):
         self.ensure_one()
         self.check_access('read')
@@ -38,6 +41,9 @@ class SaleOrder(models.Model):
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
+
+    def _hm_duplicate_protocol_note(self, text, refs):
+        return duplicate_note(text, refs)
 
     def _hm_print_service_refs(self, report_lines):
         self.ensure_one()
