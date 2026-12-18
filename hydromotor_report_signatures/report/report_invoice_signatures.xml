@@ -34,7 +34,10 @@
         <t t-set="hm_supply_date" t-value="(doc.taxable_supply_date or doc.delivery_date or doc.invoice_date) if doc._name == 'account.move' else (doc.commitment_date or doc.date_order)"/>
         <t t-set="hm_due_date" t-value="doc.invoice_date_due if doc._name == 'account.move' else doc.validity_date"/>
         <t t-set="hm_is_customer_invoice" t-value="doc._name == 'account.move' and doc.move_type == 'out_invoice'"/>
-        <t t-set="hm_compact_invoice_header" t-value="hm_is_customer_invoice and hm_compact_invoice_batch"/>
+        <!-- Styling is shared, but a pro-forma never becomes a fiscal move. -->
+        <t t-set="hm_pf" t-value="doc._name == 'sale.order' and hm_is_proforma"/>
+        <t t-set="hm_invoice_design" t-value="hm_is_customer_invoice or hm_pf"/>
+        <t t-set="hm_compact_invoice_header" t-value="hm_invoice_design and hm_compact_invoice_batch"/>
         <t t-set="hm_reference" t-value="((doc.invoice_origin or '').strip() if hm_is_customer_invoice else (doc.invoice_origin or doc.ref)) if doc._name == 'account.move' else doc.client_order_ref"/>
         <t t-set="hm_invoice_reference" t-value="(doc.ref or '').strip() if hm_is_customer_invoice else ''"/>
         <t t-set="hm_customer_reference" t-value="hm_invoice_reference if hm_invoice_reference != hm_reference else ''"/>
@@ -51,7 +54,7 @@
                     <!-- Do not rely on the external layout title for the fiscal document number.
                          Keep the invoice/pro-forma number explicitly visible above all document fields. -->
                     <t t-set="layout_document_title" t-value="False"/>
-                    <style t-if="hm_is_customer_invoice" type="text/css">
+                    <style t-if="hm_invoice_design" type="text/css">
                         table.hm_invoice_title_clean,
                         table.hm_invoice_title_clean tbody,
                         table.hm_invoice_title_clean tr,
@@ -71,7 +74,7 @@
                             padding: 0 4px 0 12px !important;
                         }
                                         </style>
-                                        <table name="hm_invoice_title" t-att-class="'hm_invoice_title_clean table-borderless' if hm_is_customer_invoice else None" style="width:100%; border-collapse:collapse; margin:0 0 14px 0;">
+                                        <table name="hm_invoice_title" t-att-class="'hm_invoice_title_clean table-borderless' if hm_invoice_design else None" style="width:100%; border-collapse:collapse; margin:0 0 14px 0;">
                         <tr>
                             <td style="vertical-align:top; padding:0;">
                                 <div class="hm_invoice_heading_text" style="font-size:22px; font-weight:800; line-height:1.15; letter-spacing:0.2px;">
@@ -91,7 +94,7 @@
                     </table>
 
                     <div style="margin-bottom: 18px;">
-                        <style t-if="hm_is_customer_invoice" type="text/css">
+                        <style t-if="hm_invoice_design" type="text/css">
                             table.hm_invoice_parties_borderless,
                             table.hm_invoice_parties_borderless tbody,
                             table.hm_invoice_parties_borderless tr,
@@ -115,13 +118,13 @@
                                 overflow-wrap: break-word;
                             }
                         </style>
-                        <table name="hm_invoice_parties" t-att-class="'hm_invoice_parties_borderless table-borderless' if hm_is_customer_invoice else None" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;">
+                        <table name="hm_invoice_parties" t-att-class="'hm_invoice_parties_borderless table-borderless' if hm_invoice_design else None" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:11px;">
                             <tr>
                                 <td style="width:50%; vertical-align:top; padding:10px 14px 10px 0; border-right:1px solid #ddd;">
-                                    <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Доставчик:' if hm_bg else 'Supplier:') if hm_is_customer_invoice else ('Доставчик' if hm_bg else 'Supplier')"/>
+                                    <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Доставчик:' if hm_bg else 'Supplier:') if hm_invoice_design else ('Доставчик' if hm_bg else 'Supplier')"/>
                                     <div class="hm_invoice_party_name" style="font-weight:600;" t-out="hm_company.name if hm_bg else (hm_company.hm_name_en or hm_company.name)"/>
                                     <strong name="hm_invoice_address_label"
-                                            t-if="hm_is_customer_invoice and ((not hm_bg and hm_company.hm_address_en) or hm_company.street or hm_company.street2 or hm_company.zip or hm_company.city or hm_company.country_id)"
+                                            t-if="hm_invoice_design and ((not hm_bg and hm_company.hm_address_en) or hm_company.street or hm_company.street2 or hm_company.zip or hm_company.city or hm_company.country_id)"
                                             t-out="'Адрес:' if hm_bg else 'Address:'"/>
                                     <div t-if="not hm_bg and hm_company.hm_address_en" style="white-space:pre-line;" t-out="hm_company.hm_address_en"/>
                                     <div t-else="">
@@ -140,10 +143,10 @@
                                     </div>
                                 </td>
                                 <td style="width:50%; vertical-align:top; padding:10px 0 10px 14px;">
-                                    <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Получател:' if hm_bg else 'Customer:') if hm_is_customer_invoice else ('Получател' if hm_bg else 'Customer')"/>
+                                    <div class="hm_invoice_party_label" style="font-weight:700; font-size:12px; margin-bottom:7px;" t-out="('Получател:' if hm_bg else 'Customer:') if hm_invoice_design else ('Получател' if hm_bg else 'Customer')"/>
                                     <div class="hm_invoice_party_name" style="font-weight:600;" t-out="hm_customer.name if hm_bg else (hm_customer.hm_name_en or hm_customer.name)"/>
                                     <strong name="hm_invoice_address_label"
-                                            t-if="hm_is_customer_invoice and ((not hm_bg and hm_customer.hm_address_en) or hm_customer.street or hm_customer.street2 or hm_customer.zip or hm_customer.city or hm_customer.country_id)"
+                                            t-if="hm_invoice_design and ((not hm_bg and hm_customer.hm_address_en) or hm_customer.street or hm_customer.street2 or hm_customer.zip or hm_customer.city or hm_customer.country_id)"
                                             t-out="'Адрес:' if hm_bg else 'Address:'"/>
                                     <div t-if="not hm_bg and hm_customer.hm_address_en" style="white-space:pre-line;" t-out="hm_customer.hm_address_en"/>
                                     <div t-else="">
@@ -165,27 +168,32 @@
                         </table>
                     </div>
 
-                    <div id="informations" t-att-class="'row mb-2' if hm_is_customer_invoice else 'row mb-4'">
+                    <div id="informations" t-att-class="'row mb-2' if hm_invoice_design else 'row mb-4'">
                         <div class="col" t-if="hm_issue_date">
                             <strong t-out="'Дата на издаване' if hm_bg else 'Issue Date'"/>
                             <div t-out="hm_issue_date" t-options='{"widget":"date"}'/>
                         </div>
-                        <div class="col" t-if="hm_supply_date">
-                            <strong t-out="'Дата на данъчно събитие' if hm_bg else 'Date of Supply'"/>
+                        <div class="col" t-if="hm_supply_date and (not hm_pf or doc.commitment_date)">
+                            <strong t-out="('Планирана доставка' if hm_bg else 'Expected Delivery') if hm_pf else ('Дата на данъчно събитие' if hm_bg else 'Date of Supply')"/>
                             <div t-out="hm_supply_date" t-options='{"widget":"date"}'/>
                         </div>
                         <div class="col" t-if="hm_due_date">
-                            <strong t-out="'Падеж' if hm_bg else 'Due Date'"/>
+                            <strong t-out="('Валидна до' if hm_bg else 'Valid Until') if hm_pf else ('Падеж' if hm_bg else 'Due Date')"/>
                             <div t-out="hm_due_date" t-options='{"widget":"date"}'/>
                         </div>
                         <div class="col">
                             <strong t-out="'Валута' if hm_bg else 'Currency'"/>
                             <div t-out="doc.currency_id.name"/>
                         </div>
-                        <div class="col" t-if="not hm_is_customer_invoice and hm_reference">
+                        <div class="col" t-if="not hm_invoice_design and hm_reference">
                             <strong t-out="'Референция' if hm_bg else 'Reference'"/>
                             <div t-out="hm_reference"/>
                         </div>
+                    </div>
+                    <div name="hm_proforma_reference" t-if="hm_pf and (hm_reference or '').strip()"
+                         style="margin-bottom:12px; overflow-wrap:break-word; word-wrap:break-word;">
+                        <strong t-out="'Референция на клиента:' if hm_bg else 'Customer Reference:'"/>
+                        <span t-out="hm_reference.strip()"/>
                     </div>
                     <div name="hm_invoice_reference_row" t-if="hm_is_customer_invoice and (hm_reference or hm_customer_reference)"
                          style="margin-bottom: 12px; overflow-wrap: break-word; word-wrap: break-word;">
