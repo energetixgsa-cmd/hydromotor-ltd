@@ -1,0 +1,4 @@
+<templates xml:space="preserve"><t t-name="hydromotor_registry_lookup.RegistryField">
+<div class="d-flex flex-wrap gap-2 align-items-center"><t t-call="web.CharField"/>
+<button t-if="!props.readonly and !props.record.resId" t-att-disabled="state.busy" type="button" class="btn btn-secondary btn-sm" t-on-click="fetchCompany">Извлечи по ЕИК</button></div>
+</t></templates>
