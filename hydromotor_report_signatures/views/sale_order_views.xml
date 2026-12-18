@@ -6,6 +6,11 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="priority" eval="90"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="locked" invisible="1"/>
+                <field name="hm_print_invoice_address" readonly="locked or state == 'cancel'"/>
+                <field name="hm_print_shipping_address" readonly="locked or state == 'cancel'"/>
+            </xpath>
             <xpath expr="//group[@name='order_details']/field[@name='payment_term_id']" position="after">
                 <field name="hm_available_partner_bank_ids" invisible="1"/>
                 <field name="hm_partner_bank_id"

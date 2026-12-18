@@ -8,6 +8,13 @@ from odoo.addons.base.models.ir_qweb import QwebContent
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
+    hm_print_invoice_address = fields.Boolean(
+        string="Печат: адрес за фактуриране", default=True,
+    )
+    hm_print_shipping_address = fields.Boolean(
+        string="Печат: адрес за доставка", default=True,
+    )
+
     hm_available_partner_bank_ids = fields.Many2many(
         comodel_name="res.partner.bank",
         compute="_compute_hm_available_partner_bank_ids",
@@ -97,22 +104,29 @@ class SaleOrder(models.Model):
         outer = html.tostring(root, encoding='unicode', method='html')
         return Markup(outer[len('<div>'):-len('</div>')])
 
-    def _hm_report_has_distinct_shipping(self, invoice_partner):
-        shipping = self.partner_shipping_id
-        if not shipping or shipping == invoice_partner:
-            return False
-
+    def _hm_report_extra_addresses(self, company_partner):
         def address_key(partner):
-            return (
-                partner.commercial_partner_id.id,
-                partner.country_id.id,
-                partner.state_id.id,
-                *(" ".join((value or "").split()).casefold() for value in (
-                    partner.street, partner.street2, partner.zip, partner.city,
-                )),
-            )
+            if not partner:
+                return None
+            postal = tuple(" ".join((value or "").split()).casefold() for value in (
+                partner.street, partner.street2, partner.zip, partner.city,
+            ))
+            if not any(postal):
+                return None
+            return (*postal, partner.state_id.id, partner.country_id.id)
 
-        return address_key(shipping) != address_key(invoice_partner)
+        main_key = address_key(company_partner)
+        invoice = self.partner_invoice_id
+        shipping = self.partner_shipping_id
+        invoice_key = address_key(invoice) if self.hm_print_invoice_address else None
+        shipping_key = address_key(shipping) if self.hm_print_shipping_address else None
+        show_invoice = bool(invoice_key and invoice_key != main_key)
+        show_shipping = bool(shipping_key and shipping_key != main_key)
+        if show_invoice and show_shipping and invoice_key == shipping_key:
+            return [('both', invoice)]
+        return ([('invoice', invoice)] if show_invoice else []) + (
+            [('shipping', shipping)] if show_shipping else []
+        )
 
     def _prepare_invoice(self):
         values = super()._prepare_invoice()
