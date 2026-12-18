@@ -1,0 +1,24 @@
+<odoo>
+  <data noupdate="1">
+    <record id="sys_unknown" model="hm.service.system"><field name="name">Неустановена</field></record>
+    <record id="sys_hyd" model="hm.service.system"><field name="name">Хидравлика</field></record>
+    <record id="sys_electric" model="hm.service.system"><field name="name">Електрическа система</field></record>
+    <record id="sys_control" model="hm.service.system"><field name="name">Електроника и управление</field></record>
+    <record id="sys_remote" model="hm.service.system"><field name="name">Дистанционно управление</field></record>
+    <record id="sys_power" model="hm.service.system"><field name="name">Двигател и задвижване</field></record>
+    <record id="sys_pto" model="hm.service.system"><field name="name">Силоотвод и трансмисия</field></record>
+    <record id="sys_lube" model="hm.service.system"><field name="name">Смазване</field></record>
+    <record id="sys_water" model="hm.service.system"><field name="name">Водна система</field></record>
+    <record id="sys_air" model="hm.service.system"><field name="name">Пневматика</field></record>
+    <record id="sys_safety" model="hm.service.system"><field name="name">Защити и блокировки</field></record>
+    <record id="sys_structure" model="hm.service.system"><field name="name">Рама и конструкция</field></record>
+    <record id="sys_delivery" model="hm.service.system"><field name="name">Бетонопровод</field></record>
+    <record id="sys_pump" model="hm.service.system"><field name="name">Помпена група и разпределител</field></record>
+    <record id="sys_boom" model="hm.service.system"><field name="name">Стрела и опори</field></record>
+    <record id="sys_drum" model="hm.service.system"><field name="name">Барабан и редуктор</field></record>
+    <record id="sys_conveyor" model="hm.service.system"><field name="name">Транспортьори</field><field name="family">plant</field></record>
+    <record id="sys_dose" model="hm.service.system"><field name="name">Дозиране и везни</field><field name="family">plant</field></record>
+    <record id="sys_screw" model="hm.service.system"><field name="name">Шнекова помпа</field><field name="family">mortar</field></record>
+    <record id="sys_misc" model="hm.service.system"><field name="name">Друга</field></record>
+  </data>
+</odoo>

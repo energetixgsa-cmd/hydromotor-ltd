@@ -1,0 +1,12 @@
+<odoo>
+  <record id="rule_issue" model="ir.rule">
+    <field name="name">Сервизни проблеми — текущи фирми</field>
+    <field name="model_id" ref="model_hm_service_issue"/>
+    <field name="domain_force">[('job_id.x_company_id', 'in', company_ids)]</field>
+  </record>
+  <record id="rule_labour" model="ir.rule">
+    <field name="name">Сервизен труд — текущи фирми</field>
+    <field name="model_id" ref="model_hm_service_labour"/>
+    <field name="domain_force">[('issue_id.job_id.x_company_id', 'in', company_ids)]</field>
+  </record>
+</odoo>
