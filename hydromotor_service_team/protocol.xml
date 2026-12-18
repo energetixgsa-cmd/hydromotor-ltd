@@ -37,7 +37,7 @@
 </xpath>
 </template>
 <template id="protocol_brand_v4" inherit_id="hydromotor_service_report_fix.service_protocol_layout" priority="12000">
-<xpath expr="//div[@class='hm_company_block']" position="replace">
+<xpath expr="//div[hasclass('hm_company_block')]" position="replace">
 <div style="padding:0 0 12px;background:white"><img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Хидромотор" style="width:51mm;height:auto;background:white"/><strong t-else="" t-field="company.name"/></div>
 </xpath>
 </template>
