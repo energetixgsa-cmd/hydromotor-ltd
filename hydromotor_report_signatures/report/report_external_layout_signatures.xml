@@ -5,10 +5,11 @@
         <t t-set="hm_bg" t-value="(hm_customer.country_id.code == 'BG') if hm_customer.country_id else (hm_customer.lang or '').startswith('bg')"/>
         <t t-set="prepared_user" t-value="(o.invoice_user_id or o.create_uid) if o._name == 'account.move' else (o.user_id or o.create_uid)"/>
         <t t-set="prepared_name" t-value="(prepared_user.invoice_name_bg or prepared_user.name) if hm_bg else (prepared_user.invoice_name_en or prepared_user.name)"/>
-        <div t-att-class="'hm_document_signatures hm_invoice_style_signatures' + (' hm_invoice_signatures_clean' if o._name == 'account.move' and o.move_type == 'out_invoice' else '')"
+        <t t-set="hm_clean_signature" t-value="(o._name == 'account.move' and o.move_type == 'out_invoice') or (o._name == 'sale.order' and o.env.context.get('proforma'))"/>
+        <div t-att-class="'hm_document_signatures hm_invoice_style_signatures' + (' hm_invoice_signatures_clean' if hm_clean_signature else '')"
              data-hm-signatures="invoice-style"
              style="margin-top: 28px; page-break-inside: avoid; break-inside: avoid; font-size: 11px; clear: both;">
-            <style t-if="o._name == 'account.move' and o.move_type == 'out_invoice'" type="text/css">
+            <style t-if="hm_clean_signature" type="text/css">
                 .hm_invoice_signatures_clean table,
                 .hm_invoice_signatures_clean tbody,
                 .hm_invoice_signatures_clean tr,

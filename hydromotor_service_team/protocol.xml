@@ -1,0 +1,44 @@
+<odoo>
+<template id="protocol_v4" inherit_id="hydromotor_service.service_protocol" priority="12000">
+<xpath expr="//div[contains(concat(' ',normalize-space(@class),' '),' page ')]" position="replace">
+<div class="page" style="font-family:Lato,Arial,sans-serif;color:#111827;font-size:13px">
+<t t-set="issues" t-value="o.x_hmt_issue_ids.sorted('id')"/>
+<t t-set="rows" t-value="issues.mapped('line_ids')"/>
+<t t-set="mins" t-value="int(round((sum(rows.mapped('counted')) if rows else (o.x_labor_hours or 0))*60))"/>
+<t t-set="partner" t-value="o.x_partner_id"/>
+<table class="table table-borderless" style="width:100%;margin-bottom:5px"><tr>
+<td style="width:55%;padding-left:0"><strong>Доставчик:</strong><div t-field="company.partner_id" t-options="{'widget':'contact','fields':['name','address'],'no_marker':True}"/><div t-if="company.vat">ДДС: <span t-field="company.vat"/></div></td>
+<td><strong>Получател:</strong><div t-field="o.x_partner_id" t-options="{'widget':'contact','fields':['name','address'],'no_marker':True}"/><div t-if="partner.vat">ДДС: <span t-field="partner.vat"/></div></td>
+</tr></table>
+<h2 style="font-weight:600">Сервизен протокол № <span t-field="o.x_reference"/></h2>
+<p><strong>Посещение:</strong> <span t-field="o.x_planned_start"/> <span t-if="o.x_technician_id"> | <strong>Отговорен техник:</strong> <span t-field="o.x_technician_id"/></span></p>
+<p><strong>Машина:</strong> <span t-field="o.x_machine_id.x_name"/> | <strong>Сериен №:</strong> <span t-field="o.x_machine_id.x_serial"/>
+<span t-if="o.x_has_meter"> | <strong>Моточасове:</strong> <span t-field="o.x_meter_hours"/></span></p>
+<div t-if="o.x_machine_id.x_registration_number">Регистрационен №: <span t-field="o.x_machine_id.x_registration_number"/></div>
+<div t-if="o.x_machine_id.x_engine_number">Двигател №: <span t-field="o.x_machine_id.x_engine_number"/></div>
+<div t-if="'x_hm_site_id' in o.x_machine_id._fields and o.x_machine_id.x_hm_site_id"><strong>Текущ обект:</strong> <span t-out="o.x_machine_id.x_hm_site_id.name"/></div>
+<div t-if="'x_hm_plant_id' in o.x_machine_id._fields and o.x_machine_id.x_hm_plant_id"><strong>Текущ бетонов възел:</strong> <span t-out="o.x_machine_id.x_hm_plant_id.name"/></div>
+<table t-if="issues" class="table table-sm" style="margin-top:12px;width:100%;table-layout:fixed"><thead style="display:table-header-group"><tr style="border-bottom:1px solid #111827"><th style="width:5%">№</th><th style="width:23%">Система / възел</th><th style="width:55%">Констатации и извършени дейности</th><th style="width:17%">Резултат</th></tr></thead><tbody>
+<tr t-foreach="issues" t-as="i"><td t-out="i_index+1"/><td><strong t-field="i.system_id"/><div t-field="i.component"/><div t-if="i.extra_ids" t-out="', '.join(i.extra_ids.mapped('name'))"/></td><td style="white-space:pre-line;overflow-wrap:break-word"><strong t-field="i.name"/><div t-if="i.symptom"><b>Симптом:</b> <span t-field="i.symptom"/></div><div t-if="i.diagnosis"><b>Диагностика:</b> <span t-field="i.diagnosis"/></div><div t-if="i.cause"><b>Причина:</b> <span t-field="i.cause"/></div><div t-if="i.work"><b>Извършена работа:</b> <span t-field="i.work"/></div><div t-if="i.result"><b>Резултат / следващи действия:</b> <span t-field="i.result"/></div></td><td><span t-field="i.state"/></td></tr>
+</tbody></table>
+<div t-else="" style="white-space:pre-line"><div t-if="o.x_problem"><b>Заявена задача:</b> <span t-field="o.x_problem"/></div><div t-if="o.x_diagnosis"><b>Диагностика:</b> <span t-field="o.x_diagnosis"/></div><div t-if="o.x_work_done"><b>Извършени дейности:</b> <span t-field="o.x_work_done"/></div></div>
+<div style="width:50%;margin:12px 0 12px auto;border-bottom:1px solid #111827;padding:5px 0"><strong>Общо отчетен труд</strong><strong style="float:right" t-out="'%d ч. %02d мин.' % (mins // 60, mins % 60)"/></div>
+<t t-set="people" t-value="issues.mapped('team_ids') | issues.mapped('leader_id')"/>
+<t t-set="names" t-value="sorted(set(people.mapped('name') + [n for n in rows.filtered(lambda l: not l.void_reason).mapped('person_name') if n]))"/>
+<p t-if="names"><strong>Сервизен екип:</strong> <span t-out="', '.join(n for n in names if n)"/></p>
+<p t-if="o.x_travel_km">Пробег (км): <span t-field="o.x_travel_km"/></p>
+<p t-if="o.x_coverage">Заплащане / покритие: <span t-field="o.x_coverage"/></p><div t-if="o.x_coverage_note" t-field="o.x_coverage_note"/>
+<div t-if="o.x_acceptance_note"><b>Приемане от клиента:</b> <span t-field="o.x_acceptance_note"/></div>
+<table class="table table-borderless" style="width:100%;margin-top:16px;page-break-inside:avoid"><tr>
+<td style="width:50%;padding-left:0"><b>Извършил:</b><div t-field="o.x_technician_id"/><img t-if="o.x_technician_signature" t-att-src="image_data_uri(o.x_technician_signature)" style="max-height:65px;max-width:90%"/><div t-else="" style="margin-top:20px;border-top:1px solid #333">Подпис</div></td>
+<td><b>Приел:</b><div t-field="o.x_signer_name"/><img t-if="o.x_customer_signature" t-att-src="image_data_uri(o.x_customer_signature)" style="max-height:65px;max-width:90%"/><div t-else="" style="margin-top:20px;border-top:1px solid #333">Подпис</div></td>
+</tr></table>
+</div>
+</xpath>
+</template>
+<template id="protocol_brand_v4" inherit_id="hydromotor_service_report_fix.service_protocol_layout" priority="12000">
+<xpath expr="//div[hasclass('hm_company_block')]" position="replace">
+<div style="padding:0 0 12px;background:white"><img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt="Хидромотор" style="width:51mm;height:auto;background:white"/><strong t-else="" t-field="company.name"/></div>
+</xpath>
+</template>
+</odoo>

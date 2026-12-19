@@ -1,0 +1,183 @@
+<odoo>
+  <record id="labour_list" model="ir.ui.view">
+    <field name="name">hm.service.labour.list</field><field name="model">hm.service.labour</field>
+    <field name="arch" type="xml">
+      <list create="0" delete="0" decoration-muted="void_reason">
+        <field name="day"/><field name="job_id"/><field name="machine_id"/><field name="system_id"/>
+        <field name="issue_id"/><field name="employee_id"/><field name="activity"/>
+        <field name="person_name" optional="hide"/><field name="counted" widget="float_time" sum="Общо"/>
+        <field name="create_uid" string="Въвел" optional="show"/><field name="create_date" optional="hide"/>
+        <field name="void_reason" optional="show"/>
+      </list>
+    </field>
+  </record>
+  <record id="labour_form" model="ir.ui.view">
+    <field name="name">hm.service.labour.form</field><field name="model">hm.service.labour</field>
+    <field name="arch" type="xml">
+      <form create="0" delete="0" duplicate="0"><sheet><group>
+        <field name="job_id" readonly="1"/><field name="issue_id" readonly="1"/>
+        <field name="employee_id" readonly="1" options="{'no_create': True, 'no_open': True}"/><field name="day" readonly="1"/>
+        <field name="activity" readonly="1"/><field name="hours" readonly="1" widget="float_time"/>
+        <field name="create_uid" readonly="1"/><field name="create_date" readonly="1"/>
+        <field name="write_uid" readonly="1"/><field name="write_date" readonly="1"/>
+        <field name="void_reason" readonly="1" groups="!hydromotor_service.group_service_manager"/>
+        <field name="void_reason" groups="hydromotor_service.group_service_manager" placeholder="Попълването анулира реда при запис"/>
+      </group></sheet></form>
+    </field>
+  </record>
+  <record id="labour_pivot" model="ir.ui.view">
+    <field name="name">hm.service.labour.pivot</field><field name="model">hm.service.labour</field>
+    <field name="arch" type="xml">
+      <pivot string="Човекочасове (десетични)">
+        <field name="employee_id" type="row"/><field name="system_id" type="row"/>
+        <field name="day" interval="month" type="col"/><field name="counted" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="labour_search" model="ir.ui.view">
+    <field name="name">hm.service.labour.search</field><field name="model">hm.service.labour</field>
+    <field name="arch" type="xml"><search>
+      <field name="employee_id"/><field name="machine_id"/><field name="job_id"/><field name="issue_id"/>
+      <field name="system_id"/><field name="activity"/>
+      <filter name="period" string="Дата" date="day"/>
+      <separator/><filter name="valid" string="Само действащи" domain="[('void_reason','=',False)]"/>
+      <group>
+        <filter name="by_person" string="Механик" context="{'group_by':'employee_id'}"/>
+        <filter name="by_job" string="Заявка" context="{'group_by':'job_id'}"/>
+        <filter name="by_machine" string="Машина" context="{'group_by':'machine_id'}"/>
+        <filter name="by_system" string="Основна система" context="{'group_by':'system_id'}"/>
+        <filter name="by_day" string="Ден" context="{'group_by':'day:day'}"/>
+      </group>
+    </search></field>
+  </record>
+  <record id="open_hours" model="ir.actions.act_window">
+    <field name="name">Отчет на труда</field><field name="res_model">hm.service.labour</field>
+    <field name="view_mode">list,pivot,form</field><field name="context">{'search_default_by_person':1}</field>
+  </record>
+  <record id="open_job_hours" model="ir.actions.act_window">
+    <field name="name">Труд по заявка</field><field name="res_model">hm.service.labour</field>
+    <field name="domain">[('job_id','=',active_id)]</field>
+    <field name="view_mode">list,pivot,form</field><field name="context">{'search_default_by_person':1}</field>
+  </record>
+  <record id="system_list" model="ir.ui.view">
+    <field name="name">hm.service.system.list</field><field name="model">hm.service.system</field>
+    <field name="arch" type="xml"><list editable="bottom" delete="0">
+      <field name="name"/><field name="family"/><field name="active"/>
+    </list></field>
+  </record>
+  <record id="open_systems" model="ir.actions.act_window">
+    <field name="name">Системи на машините</field><field name="res_model">hm.service.system</field>
+    <field name="view_mode">list</field>
+  </record>
+  <record id="issue_list" model="ir.ui.view">
+    <field name="name">hm.service.issue.list</field><field name="model">hm.service.issue</field>
+    <field name="arch" type="xml"><list create="0" edit="0" delete="0">
+      <field name="job_id"/><field name="machine_id"/><field name="system_id"/><field name="component"/>
+      <field name="name"/><field name="leader_id"/><field name="state" widget="badge"/>
+      <field name="total" widget="float_time"/>
+    </list></field>
+  </record>
+  <record id="issue_search" model="ir.ui.view">
+    <field name="name">hm.service.issue.search</field><field name="model">hm.service.issue</field>
+    <field name="arch" type="xml"><search>
+      <field name="machine_id"/><field name="job_id"/><field name="system_id"/><field name="extra_ids"/>
+      <field name="component"/><field name="name"/><field name="state"/>
+      <filter name="follow" string="Чака части или посещение" domain="[('state','in',['parts','visit'])]"/>
+      <group><filter name="machine" string="Машина" context="{'group_by':'machine_id'}"/>
+        <filter name="system" string="Система" context="{'group_by':'system_id'}"/></group>
+    </search></field>
+  </record>
+  <record id="issue_history" model="ir.actions.act_window">
+    <field name="name">Проблеми по системи</field><field name="res_model">hm.service.issue</field>
+    <field name="view_mode">list,form</field><field name="context">{'create':False,'edit':False,'delete':False}</field>
+  </record>
+  <record id="machine_history" model="ir.actions.act_window">
+    <field name="name">История по системи</field><field name="res_model">hm.service.issue</field>
+    <field name="domain">[('machine_id','=',active_id)]</field>
+    <field name="view_mode">list,form</field><field name="context">{'create':False,'edit':False,'delete':False}</field>
+  </record>
+  <record id="machine_form" model="ir.ui.view">
+    <field name="name">hm.service.machine.history</field><field name="model">x_hm_machine</field>
+    <field name="inherit_id" ref="hydromotor_service.machine_form"/>
+    <field name="arch" type="xml"><xpath expr="//header" position="inside">
+      <button name="%(machine_history)d" type="action" string="История по системи" invisible="not id" groups="hydromotor_service.group_service_user"/>
+    </xpath></field>
+  </record>
+  <record id="issue_form" model="ir.ui.view">
+    <field name="name">hm.service.issue.form</field><field name="model">hm.service.issue</field>
+    <field name="arch" type="xml">
+      <form delete="0" duplicate="0"><sheet>
+        <field name="company_id" invisible="1"/>
+        <group><group>
+          <field name="name" placeholder="Например: спад на налягането"/>
+          <field name="kind"/><field name="family" placeholder="Всички системи"/>
+          <field name="system_id" domain="['|',('family','=',False),('family','=',family)] if family else []" options="{'no_create': True, 'no_open': True}"/>
+          <field name="extra_ids" widget="many2many_tags" domain="['|',('family','=',False),('family','=',family)] if family else []" options="{'no_create': True, 'no_open': True}"/>
+          <field name="component"/>
+        </group><group>
+          <field name="state"/><field name="leader_id" domain="[('company_id','=',company_id),('active','=',True)]" options="{'no_create': True, 'no_open': True}"/>
+          <field name="team_ids" widget="many2many_tags" domain="[('company_id','=',company_id),('active','=',True)]" options="{'no_create': True, 'no_open': True}"/>
+          <field name="total" widget="float_time" readonly="1"/>
+          <field name="photo" widget="image" class="oe_avatar"/>
+        </group></group>
+        <group>
+          <field name="symptom"/><field name="diagnosis"/>
+          <field name="cause" required="kind == 'fault' and state == 'done'"/>
+          <field name="work" required="state == 'done'"/><field name="result" required="state == 'done'"/>
+        </group>
+        <separator string="Отчет на труда — по един ред на механик и дейност"/>
+        <field name="line_ids" nolabel="1" readonly="not team_ids">
+          <list editable="bottom" delete="0" decoration-muted="void_reason">
+            <field name="day" readonly="id"/>
+            <field name="employee_id" readonly="id" domain="[('id','in',parent.team_ids)]" options="{'no_create': True, 'no_open': True}"/>
+            <field name="activity" readonly="id"/>
+            <field name="hours" widget="float_time" readonly="id"/>
+            <field name="create_uid" string="Въвел" readonly="1" optional="hide"/>
+            <field name="void_reason" readonly="1"/>
+          </list>
+        </field>
+      </sheet></form>
+    </field>
+  </record>
+  <record id="job_form" model="ir.ui.view">
+    <field name="name">hm.service.job.issues</field><field name="model">x_hm_job</field>
+    <field name="inherit_id" ref="hydromotor_service.job_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//notebook" position="inside">
+        <page name="hm_issues" string="Проблеми по системи" groups="hydromotor_service.group_service_user">
+          <div class="text-muted" invisible="id">Запишете заявката, за да добавите проблем или профилактика.</div>
+          <div invisible="not id">
+            <group><field name="x_hmt_hours" widget="float_time" readonly="1"/></group>
+            <button type="action" name="%(open_job_hours)d" string="Справка по механик" class="btn-secondary"/>
+            <p class="text-muted">Вътрешен отчет. В протокола се запазват общото описание и часовете от „Отчет на посещението“.</p>
+            <field name="x_hmt_issue_ids" nolabel="1" context="{'default_job_id':id,'default_company_id':x_company_id,'form_view_ref':'hydromotor_service_team.issue_form'}"
+                   readonly="not id or x_state in ['done','cancel'] or x_technician_signature or x_customer_signature">
+              <list delete="0"><field name="name"/><field name="kind"/><field name="system_id"/>
+                <field name="component"/><field name="leader_id"/><field name="team_ids" widget="many2many_tags"/>
+                <field name="state" widget="badge"/><field name="total" widget="float_time"/>
+              </list>
+            </field>
+          </div>
+        </page>
+      </xpath>
+    </field>
+  </record>
+  <record id="sale_team" model="ir.ui.view">
+    <field name="name">hm.sale.execution.team</field><field name="model">sale.order</field>
+    <field name="inherit_id" ref="hydromotor_service.sale_service"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='x_hm_job_ids']" position="before">
+        <button type="object" name="action_hm_labour" string="Отчетен труд" invisible="not id" groups="hydromotor_service.group_service_user"/>
+      </xpath>
+      <xpath expr="//field[@name='x_hm_job_ids']/../.." position="after">
+        <page name="hm_team" string="Екип и отговорности" groups="sales_team.group_sale_salesman">
+          <group><field name="hm_execution_lead_id" domain="[('company_id','=',company_id),('active','=',True)]" options="{'no_create': True, 'no_open': True}" readonly="state == 'cancel'"/>
+            <field name="hm_execution_team_ids" domain="[('company_id','=',company_id),('active','=',True)]" widget="many2many_tags" options="{'no_create': True, 'no_open': True}" readonly="state == 'cancel'"/></group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+  <menuitem id="menu_history" name="Проблеми по системи" parent="hydromotor_service.menu_root" action="issue_history" sequence="60" groups="hydromotor_service.group_service_user"/>
+  <menuitem id="menu_hours" name="Отчет на труда" parent="hydromotor_service.menu_root" action="open_hours" sequence="61" groups="hydromotor_service.group_service_user"/>
+  <menuitem id="menu_systems" name="Системи на машините" parent="hydromotor_service.menu_root" action="open_systems" sequence="62" groups="hydromotor_service.group_service_manager"/>
+</odoo>

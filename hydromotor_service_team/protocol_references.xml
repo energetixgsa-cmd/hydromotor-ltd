@@ -1,0 +1,26 @@
+<odoo>
+  <template id="sale_service_protocol_numbers" inherit_id="sale.report_saleorder_document" priority="12500">
+    <xpath expr="//table[hasclass('o_main_table')]" position="before">
+      <t t-set="hm_refs" t-value="doc._hm_print_service_refs()"/>
+      <div t-if="hm_refs" name="hm_service_protocol_refs" class="mb-2">
+        <strong t-out="'Сервизен протокол №:' if (doc.env.context.get('lang') or '').startswith('bg') else 'Service Protocol No.:'"/>
+        <span t-out="hm_refs"/>
+      </div>
+    </xpath>
+    <xpath expr="//tr[@name='tr_note']/td[@name='td_note_name']" position="attributes">
+      <attribute name="t-if">not doc._hm_duplicate_protocol_note(line.name, hm_refs)</attribute>
+    </xpath>
+  </template>
+  <template id="invoice_service_protocol_numbers" inherit_id="hydromotor_report_signatures.report_customer_invoice_page" priority="12500">
+    <xpath expr="//table[@name='hm_invoice_line_table']" position="before">
+      <t t-set="hm_refs" t-value="doc._hm_print_service_refs(hm_lines) if doc._name == 'account.move' else doc._hm_print_service_refs()"/>
+      <div t-if="hm_refs" name="hm_service_protocol_refs" class="mb-2">
+        <strong t-out="'Сервизен протокол №:' if hm_bg else 'Service Protocol No.:'"/>
+        <span t-out="hm_refs"/>
+      </div>
+    </xpath>
+    <xpath expr="//table[@name='hm_invoice_line_table']//tr[hasclass('o_line_note')]/td" position="attributes">
+      <attribute name="t-if">not doc._hm_duplicate_protocol_note(line.name, hm_refs)</attribute>
+    </xpath>
+  </template>
+</odoo>

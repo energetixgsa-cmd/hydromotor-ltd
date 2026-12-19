@@ -1,0 +1,26 @@
+<odoo>
+  <!-- x_hm_job is a database-defined model, not a Python inheritance target. -->
+  <record id="field_job_issues" model="ir.model.fields">
+    <field name="model_id" ref="hydromotor_service.model_job"/>
+    <field name="name">x_hmt_issue_ids</field>
+    <field name="field_description">Проблеми по системи</field>
+    <field name="ttype">one2many</field>
+    <field name="relation">hm.service.issue</field>
+    <field name="relation_field">job_id</field>
+    <field name="copied" eval="False"/>
+    <field name="readonly" eval="False"/>
+    <field name="store" eval="True"/>
+  </record>
+  <record id="field_job_team_hours" model="ir.model.fields">
+    <field name="model_id" ref="hydromotor_service.model_job"/>
+    <field name="name">x_hmt_hours</field>
+    <field name="field_description">Вътрешно — човекочасове</field>
+    <field name="ttype">float</field>
+    <field name="copied" eval="False"/>
+    <field name="readonly" eval="True"/>
+    <field name="store" eval="False"/>
+    <field name="depends">x_hmt_issue_ids.total</field>
+    <field name="compute">for job in self:
+    job['x_hmt_hours'] = sum(job.x_hmt_issue_ids.mapped('total'))</field>
+  </record>
+</odoo>

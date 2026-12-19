@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_issue,hm.service.issue.user,model_hm_service_issue,hydromotor_service.group_service_user,1,1,1,0
+access_labour,hm.service.labour.user,model_hm_service_labour,hydromotor_service.group_service_user,1,0,1,0
+access_labour_manager,hm.service.labour.manager,model_hm_service_labour,hydromotor_service.group_service_manager,1,1,1,0
+access_system,hm.service.system.user,model_hm_service_system,hydromotor_service.group_service_user,1,0,0,0
+access_system_manager,hm.service.system.manager,model_hm_service_system,hydromotor_service.group_service_manager,1,1,1,0
